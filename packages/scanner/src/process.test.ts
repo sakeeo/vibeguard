@@ -1,7 +1,27 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { runProcess } from "./process.js";
 
 const node = process.execPath;
+
+/** Mati = tidak ada lagi, atau zombie (sudah dibunuh, menunggu di-reap init). Polling sampai batas waktu. */
+async function waitDead(pid: number, ms = 5_000): Promise<boolean> {
+  const deadline = Date.now() + ms;
+  while (Date.now() < deadline) {
+    try {
+      process.kill(pid, 0);
+    } catch {
+      return true;
+    }
+    try {
+      if (/\) Z /.test(readFileSync(`/proc/${pid}/stat`, "utf8"))) return true;
+    } catch {
+      return true;
+    }
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  return false;
+}
 
 describe("runProcess", () => {
   it("menangkap stdout, stderr, kode keluar", async () => {
@@ -10,17 +30,19 @@ describe("runProcess", () => {
     expect(r.durationMs).toBeGreaterThanOrEqual(0);
   });
 
-  it("timeout mematikan seluruh grup proses (termasuk cucu)", async () => {
+  it("timeout mematikan seluruh grup proses (termasuk cucu)", { timeout: 20_000 }, async () => {
     const script = `
       const { spawn } = require('node:child_process');
       const c = spawn(process.execPath, ['-e', 'setInterval(()=>{}, 1000)'], { stdio: 'ignore' });
       process.stdout.write(String(c.pid));
       setInterval(() => {}, 1000);`;
-    const r = await runProcess(node, ["-e", script], { timeoutMs: 500 });
+    // Timeout cukup panjang supaya anak sempat menyala dan menulis PID cucu walau mesin sibuk
+    // (dengan 500 ms, Node di bawah beban belum sempat start → stdout kosong → PID 0).
+    const r = await runProcess(node, ["-e", script], { timeoutMs: 4_000 });
     expect(r.timedOut).toBe(true);
     const grandchild = Number(r.stdout);
-    await new Promise((res) => setTimeout(res, 200));
-    expect(() => process.kill(grandchild, 0)).toThrow(); // sudah mati
+    expect(grandchild).toBeGreaterThan(0);
+    expect(await waitDead(grandchild)).toBe(true);
   });
 
   it("output melebihi batas dipotong", async () => {
