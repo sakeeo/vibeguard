@@ -1,0 +1,299 @@
+openapi: 3.1.0
+info:
+  title: VibeGuard API
+  version: 1.0.0-draft
+  description: Draf kontrak API v1. Lihat INTERFACE_CONTRACT.md.
+servers:
+  - url: http://localhost:3000
+    description: Dev lokal
+  - url: https://api.vibeguard.id
+    description: Produksi (domain belum final)
+security:
+  - session: []
+  - bearer: []
+paths:
+  /v1/scans:
+    post:
+      summary: Buat scan pasif URL
+      security: [{}, {session: []}, {bearer: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url: {type: string, format: uri, maxLength: 2048}
+                projectId: {type: string}
+      responses:
+        '202':
+          description: Diterima ke antrian
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  scanId: {type: string}
+                  status: {type: string, enum: [queued]}
+                  guestToken: {type: string, description: Hanya untuk anonim}
+        '400': {$ref: '#/components/responses/Problem'}
+        '422': {$ref: '#/components/responses/Problem'}
+        '429': {$ref: '#/components/responses/Problem'}
+  /v1/scans/{scanId}:
+    get:
+      summary: Status dan hasil scan
+      security: [{session: []}, {bearer: []}, {guest: []}]
+      parameters: [{$ref: '#/components/parameters/scanId'}]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ScanResult'}
+        '404': {$ref: '#/components/responses/Problem'}
+  /v1/scans/{scanId}/sarif:
+    get:
+      summary: Ekspor SARIF 2.1.0
+      parameters: [{$ref: '#/components/parameters/scanId'}]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/sarif+json: {schema: {type: object}}
+  /v1/scans/{scanId}/report.pdf:
+    get:
+      summary: Laporan PDF
+      parameters:
+        - {$ref: '#/components/parameters/scanId'}
+        - {name: variant, in: query, schema: {type: string, enum: [lay, technical], default: lay}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/pdf: {schema: {type: string, format: binary}}
+  /v1/scans/{scanId}/unlock:
+    post:
+      summary: Kirim email untuk membuka laporan lengkap
+      security: [{guest: []}]
+      parameters: [{$ref: '#/components/parameters/scanId'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: {type: string, format: email}
+      responses:
+        '202': {description: Email magic link dikirim}
+        '429': {$ref: '#/components/responses/Problem'}
+  /v1/findings/{findingId}:
+    patch:
+      summary: Ubah status temuan (FR-08)
+      parameters:
+        - {name: findingId, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status, reason]
+              properties:
+                status: {type: string, enum: [open, not_an_issue, accepted_risk]}
+                reason: {type: string, minLength: 5, maxLength: 1000}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Finding'}
+  /v1/projects:
+    get:
+      summary: Daftar proyek
+      parameters:
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, maximum: 100, default: 20}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/Project'}}
+                  nextCursor: {type: [string, 'null']}
+    post:
+      summary: Buat proyek
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, url]
+              properties:
+                name: {type: string, maxLength: 100}
+                url: {type: string, format: uri}
+      responses:
+        '201':
+          description: Dibuat
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Project'}
+        '402': {$ref: '#/components/responses/Problem'}
+  /v1/projects/{projectId}/verifications:
+    post:
+      summary: Mulai verifikasi .well-known
+      parameters: [{$ref: '#/components/parameters/projectId'}]
+      responses:
+        '201':
+          description: Token verifikasi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  method: {type: string, enum: [well_known]}
+                  path: {type: string, example: /.well-known/vibeguard-verification.txt}
+                  token: {type: string}
+                  expiresAt: {type: string, format: date-time}
+  /v1/projects/{projectId}/verifications/check:
+    post:
+      summary: Periksa file verifikasi
+      parameters: [{$ref: '#/components/parameters/projectId'}]
+      responses:
+        '200':
+          description: Hasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  verified: {type: boolean}
+                  reason: {type: string}
+  /v1/integrations/supabase/connect:
+    get:
+      summary: Redirect ke OAuth Supabase
+      parameters:
+        - {name: projectId, in: query, required: true, schema: {type: string}}
+      responses:
+        '302': {description: Redirect}
+  /v1/integrations/supabase/callback:
+    get:
+      summary: Callback OAuth Supabase
+      security: [{}]
+      parameters:
+        - {name: code, in: query, required: true, schema: {type: string}}
+        - {name: state, in: query, required: true, schema: {type: string}}
+      responses:
+        '302': {description: Kembali ke dashboard}
+  /v1/integrations/{integrationId}:
+    delete:
+      summary: Cabut dan hapus token integrasi
+      parameters:
+        - {name: integrationId, in: path, required: true, schema: {type: string}}
+      responses:
+        '204': {description: Dihapus}
+  /v1/uploads:
+    post:
+      summary: Unggah temuan dari CLI (Pro)
+      security: [{bearer: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [projectId, result]
+              properties:
+                projectId: {type: string}
+                result: {$ref: '#/components/schemas/ScanResult'}
+      responses:
+        '201': {description: Tersimpan}
+        '403': {$ref: '#/components/responses/Problem'}
+  /v1/webhooks/doku:
+    post:
+      summary: Notifikasi pembayaran DOKU
+      security: [{}]
+      description: Wajib validasi tanda tangan; idempoten per ID transaksi (ADR-0010). Skema body mengikuti dokumentasi DOKU (belum dicek).
+      requestBody:
+        required: true
+        content:
+          application/json: {schema: {type: object}}
+      responses:
+        '200': {description: Diterima}
+        '401': {description: Tanda tangan tidak valid}
+components:
+  securitySchemes:
+    session: {type: apiKey, in: cookie, name: vg_session}
+    bearer: {type: http, scheme: bearer}
+    guest: {type: apiKey, in: header, name: X-Guest-Token}
+  parameters:
+    scanId: {name: scanId, in: path, required: true, schema: {type: string}}
+    projectId: {name: projectId, in: path, required: true, schema: {type: string}}
+  responses:
+    Problem:
+      description: RFC 9457 Problem Details
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            properties:
+              type: {type: string, format: uri}
+              title: {type: string}
+              status: {type: integer}
+              detail: {type: string}
+              instance: {type: string}
+  schemas:
+    Finding:
+      $ref: 'https://vibeguard.id/schema/v1/finding.json'
+    ScanResult:
+      type: object
+      required: [id, schemaVersion, target, mode, status]
+      properties:
+        id: {type: string}
+        schemaVersion: {type: string}
+        projectId: {type: [string, 'null']}
+        target:
+          type: object
+          properties:
+            type: {type: string, enum: [url, repo, supabase]}
+            value: {type: string}
+        mode: {type: string, enum: [passive]}
+        status: {type: string, enum: [queued, running, completed, partial, failed]}
+        score:
+          type: object
+          properties:
+            grade: {type: string, enum: [A, B, C, D, E, F]}
+            points: {type: integer, minimum: 0, maximum: 100}
+            formulaVersion: {type: string}
+        counts:
+          type: object
+          additionalProperties: {type: integer}
+        tools:
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string}
+              version: {type: string}
+              status: {type: string, enum: [ok, failed, timeout, skipped]}
+              durationMs: {type: integer}
+        findings: {type: array, items: {$ref: '#/components/schemas/Finding'}}
+        truncated: {type: boolean}
+        startedAt: {type: string, format: date-time}
+        completedAt: {type: string, format: date-time}
+        expiresAt: {type: string, format: date-time}
+    Project:
+      type: object
+      properties:
+        id: {type: string}
+        name: {type: string}
+        url: {type: string}
+        verified: {type: boolean}
+        lastGrade: {type: [string, 'null']}
+        createdAt: {type: string, format: date-time}
