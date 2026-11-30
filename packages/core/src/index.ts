@@ -5,3 +5,6 @@ export type Severity = import("./schema/types.gen.js").Finding["severity"];
 export { newId, type IdPrefix } from "./ids.js";
 export { maskSecret } from "./mask.js";
 export { fingerprint, normalizeLocation } from "./fingerprint.js";
+export { computeScore, type Score, type ScoreOptions } from "./scoring/score.js";
+export { rankFindings, topFindings } from "./scoring/rank.js";
+export { FORMULA_V1_0, type Grade } from "./scoring/formula.js";
