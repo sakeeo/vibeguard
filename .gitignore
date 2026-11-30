@@ -11,3 +11,4 @@ coverage/
 .vibeguard-cache/
 sbom.json
 .vibeguard/
+dist-site/
