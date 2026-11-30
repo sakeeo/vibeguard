@@ -1,0 +1,26 @@
+-- Katalog aturan dari docs/RULE_CATALOG.md §1 (versi aturan 1.0).
+-- Perubahan katalog = migrasi baru. 'variable' = keparahan ditentukan per temuan.
+INSERT INTO rules (id, version, severity, owasp, cwe) VALUES
+  ('VG-SUPA-001', '1.0', 'critical', '["A01:2025"]', '["CWE-284"]'),
+  ('VG-SUPA-002', '1.0', 'high', '["A01:2025"]', '["CWE-284"]'),
+  ('VG-SUPA-003', '1.0', 'high', '["A01:2025"]', '["CWE-284", "CWE-639"]'),
+  ('VG-SUPA-004', '1.0', 'medium', '["A01:2025"]', '["CWE-732"]'),
+  ('VG-SUPA-005', '1.0', 'critical', '["A01:2025", "A04:2025"]', '["CWE-798"]'),
+  ('VG-SUPA-006', '1.0', 'medium', '["A01:2025"]', '["CWE-284"]'),
+  ('VG-FB-001', '1.0', 'critical', '["A01:2025"]', '["CWE-284"]'),
+  ('VG-FB-002', '1.0', 'high', '["A01:2025"]', '["CWE-284"]'),
+  ('VG-SEC-001', '1.0', 'variable', '["A04:2025", "A02:2025"]', '["CWE-798"]'),
+  ('VG-SEC-002', '1.0', 'high', '["A04:2025", "A02:2025"]', '["CWE-798"]'),
+  ('VG-SEC-003', '1.0', 'critical', '["A02:2025"]', '["CWE-538"]'),
+  ('VG-HDR-001', '1.0', 'low', '["A02:2025"]', '["CWE-693"]'),
+  ('VG-HDR-002', '1.0', 'high', '["A02:2025"]', '["CWE-942"]'),
+  ('VG-HDR-003', '1.0', 'medium', '["A02:2025"]', '["CWE-540"]'),
+  ('VG-HDR-004', '1.0', 'medium', '["A02:2025"]', '["CWE-614", "CWE-1004"]'),
+  ('VG-DEP-001', '1.0', 'variable', '["A03:2025"]', '[]'),
+  ('VG-DEP-002', '1.0', 'variable', '["A03:2025"]', '[]'),
+  ('VG-PAY-001', '1.0', 'critical', '["A08:2025"]', '["CWE-345"]'),
+  ('VG-PAY-002', '1.0', 'critical', '["A08:2025", "A06:2025"]', '["CWE-602"]'),
+  ('VG-AI-001', '1.0', 'high', '["LLM10:2025"]', '["CWE-770"]'),
+  ('VG-AI-002', '1.0', 'critical', '["LLM02:2025", "A04:2025"]', '["CWE-798"]'),
+  ('VG-AI-003', '1.0', 'medium', '["LLM07:2025"]', '["CWE-200"]'),
+  ('VG-ERR-001', '1.0', 'medium', '["A10:2025"]', '["CWE-209"]');

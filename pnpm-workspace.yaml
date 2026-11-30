@@ -4,3 +4,5 @@ packages:
 allowBuilds:
   # hook dipasang lewat skrip `prepare`, postinstall lefthook tidak perlu
   lefthook: false
+  # binary native SQLite (prebuilt, fallback compile)
+  better-sqlite3: true

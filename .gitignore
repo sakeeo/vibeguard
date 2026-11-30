@@ -10,3 +10,4 @@ coverage/
 .DS_Store
 .vibeguard-cache/
 sbom.json
+.vibeguard/
