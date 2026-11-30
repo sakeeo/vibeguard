@@ -1,0 +1,8 @@
+VibeGuard
+Copyright 2026 The VibeGuard Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+VibeGuard invokes third-party scanners (e.g. Gitleaks, Nuclei, Trivy, OSV-Scanner,
+retire.js, splinter, Opengrep) as separate processes. They are not bundled or linked
+and remain under their own licenses.

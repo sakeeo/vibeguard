@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "pg-boss": "^12.40.0"
-  }
+    "@vibeguard/db": "workspace:*"
+  },
+  "license": "Apache-2.0"
 }
