@@ -18,8 +18,9 @@ pnpm lint
 step "3/8 typecheck"
 pnpm typecheck
 
-step "4/8 test"
+step "4/8 test + build dashboard"
 pnpm test
+VIBEGUARD_DATA_DIR=/tmp/vg-ci VIBEGUARD_NO_WORKER=1 pnpm build
 
 step "5/8 secret scan (seluruh riwayat)"
 bash scripts/gitleaks.sh git --redact --no-banner .

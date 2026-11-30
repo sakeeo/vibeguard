@@ -2,6 +2,30 @@
   "name": "@vibeguard/web",
   "version": "0.1.0",
   "private": true,
-  "description": "Next.js app — dibuat di Fase 4 (lihat docs/superpowers/plans).",
-  "license": "Apache-2.0"
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "node scripts/start.mjs dev",
+    "build": "next build --webpack",
+    "start": "node scripts/start.mjs start",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@vibeguard/collector": "workspace:*",
+    "@vibeguard/core": "workspace:*",
+    "@vibeguard/db": "workspace:*",
+    "@vibeguard/net": "workspace:*",
+    "@vibeguard/queue": "workspace:*",
+    "@vibeguard/rules": "workspace:*",
+    "@vibeguard/scanner": "workspace:*",
+    "@vibeguard/worker": "workspace:*",
+    "geist": "^1.9.2",
+    "next": "16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0"
+  }
 }

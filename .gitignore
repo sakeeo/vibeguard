@@ -12,3 +12,4 @@ coverage/
 sbom.json
 .vibeguard/
 dist-site/
+*.tsbuildinfo

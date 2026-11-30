@@ -17,6 +17,8 @@ describe("evaluateLicense", () => {
     ["UNLICENSED", "unknown"],
     ["", "unknown"],
     ["bukan spdx sama sekali", "unknown"],
+    ["SIL OPEN FONT LICENSE", "allowed"],
+    ["SIL OPEN FONT LICENSE OR AGPL-3.0", "unknown"],
   ])("%s → %s", (spdx, expected) => {
     expect(evaluateLicense(spdx)).toBe(expected);
   });

@@ -6,7 +6,7 @@ useDefault = true
 description = "Kredensial dev lokal (compose) dan contoh env tanpa nilai asli"
 paths = [
   '''^\.env\.example$''',
-  '''^dev/seaweedfs/s3\.json$''',
+  '''(^|/)\.next/''',  # artefak build Next.js lokal (kunci pratinjau/enkripsi per build), di-gitignore
 ]
 regexes = [
   '''vibeguard-dev-secret''',

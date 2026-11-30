@@ -43,6 +43,12 @@ jobs:
       - name: Test
         run: pnpm test
 
+      - name: Build dashboard (Next.js)
+        run: pnpm build
+        env:
+          VIBEGUARD_DATA_DIR: /tmp/vg-ci
+          VIBEGUARD_NO_WORKER: "1"
+
       - name: Secret scan (seluruh riwayat)
         run: bash scripts/gitleaks.sh git --redact --no-banner .
 

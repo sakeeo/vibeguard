@@ -10,6 +10,12 @@ const UNKNOWN_IDS = new Set(["UNKNOWN", "UNLICENSED", "NONE", "NOASSERTION", "SE
 const ID_PATTERN = /^[A-Za-z0-9.+-]+$/;
 const RANK = { forbidden: 0, unknown: 1, allowed: 2 };
 
+/**
+ * Teks lisensi non-SPDX yang sudah ditinjau manual → ID SPDX. Tambah hanya setelah membaca file LICENSE paketnya.
+ * - "SIL OPEN FONT LICENSE": paket `geist` (font), LICENSE.txt = SIL Open Font License 1.1.
+ */
+const REVIEWED_ALIASES = new Map([["SIL OPEN FONT LICENSE", "OFL-1.1"]]);
+
 /** @param {string} id @returns {Verdict} */
 function evaluateId(id) {
   const upper = id.toUpperCase();
@@ -28,7 +34,8 @@ function tokenize(spdx) {
  * @returns {Verdict}
  */
 export function evaluateLicense(spdx) {
-  const tokens = tokenize(spdx ?? "");
+  const alias = REVIEWED_ALIASES.get((spdx ?? "").trim().toUpperCase());
+  const tokens = tokenize(alias ?? spdx ?? "");
   if (tokens.length === 0) return "unknown";
   let i = 0;
   const peek = () => tokens[i]?.toUpperCase();
