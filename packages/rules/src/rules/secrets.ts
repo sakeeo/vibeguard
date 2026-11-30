@@ -4,7 +4,7 @@ import { finding } from "../meta.js";
 import type { WebRule } from "../types.js";
 import { decodeJwtPayload, JWT_RE, shannonEntropy, sources } from "../util.js";
 
-interface SecretPattern {
+export interface SecretPattern {
   name: string;
   re: RegExp;
   ruleId: "VG-SEC-001" | "VG-AI-002";
@@ -16,7 +16,7 @@ interface SecretPattern {
  * (Supabase anon/publishable, Firebase apiKey, Stripe pk_, Midtrans client key) tidak ada di sini.
  * Format DeepSeek/DOKU belum dicek ke dokumentasi resmi, jadi belum dimasukkan.
  */
-const PATTERNS: SecretPattern[] = [
+export const SECRET_PATTERNS: SecretPattern[] = [
   { name: "Stripe secret key", re: /\b(?:sk|rk)_live_[0-9A-Za-z]{24,}\b/g, ruleId: "VG-SEC-001", severity: "critical" },
   { name: "Midtrans server key", re: /\b(?:SB-)?Mid-server-[0-9A-Za-z_-]{20,}\b/g, ruleId: "VG-SEC-001", severity: "critical" },
   { name: "Xendit secret key (production)", re: /\bxnd_production_[0-9A-Za-z]{40,}\b/g, ruleId: "VG-SEC-001", severity: "critical" },
@@ -31,7 +31,7 @@ const PATTERNS: SecretPattern[] = [
 
 const PLACEHOLDER = /(x{6,}|your[_-]?(api[_-]?)?key|example|dummy|placeholder|changeme|<[^>]*>|\*{4,}|0{10,})/i;
 
-function looksReal(value: string): boolean {
+export function looksReal(value: string): boolean {
   if (PLACEHOLDER.test(value)) return false;
   const body = value.replace(/^[a-z]+[_-](live|production|development|proj|ant-api\d{2})?[_-]?/i, "");
   return shannonEntropy(body) >= 3.0;
@@ -42,7 +42,7 @@ export const secretsRule: WebRule = {
   async run({ page }) {
     const out: RawFinding[] = [];
     for (const src of sources(page)) {
-      for (const p of PATTERNS) {
+      for (const p of SECRET_PATTERNS) {
         for (const m of src.content.matchAll(p.re)) {
           const value = m[0];
           if (!value.startsWith("-----BEGIN") && !looksReal(value)) continue;

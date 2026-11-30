@@ -36,3 +36,5 @@ export function webRules(opts: { retire?: RetireRepository } = {}): WebRule[] {
 }
 export { fixtureFetch, fixturePage, loadFixtures, materialize, metrics, runFixture, type Fixture, type FixtureResult, type RuleMetrics } from "./corpus.js";
 export { finding } from "./meta.js";
+export { looksReal, SECRET_PATTERNS, type SecretPattern } from "./rules/secrets.js";
+export { decodeJwtPayload, JWT_RE, PII_NAME } from "./util.js";

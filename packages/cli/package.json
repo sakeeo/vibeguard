@@ -7,7 +7,30 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "node scripts/build.mjs"
   },
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@vibeguard/collector": "workspace:*",
+    "@vibeguard/core": "workspace:*",
+    "@vibeguard/net": "workspace:*",
+    "@vibeguard/rules": "workspace:*",
+    "@vibeguard/scanner": "workspace:*",
+    "playwright-core": "1.65.1",
+    "undici": "^8.14.0",
+    "zod": "4.6.7"
+  },
+  "bin": {
+    "vibeguard": "./bin/vibeguard.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "README.md"
+  ]
 }
