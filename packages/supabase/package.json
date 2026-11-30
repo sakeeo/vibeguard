@@ -16,6 +16,6 @@
     "@vibeguard/db": "workspace:*",
     "@vibeguard/rules": "workspace:*",
     "@vibeguard/scanner": "workspace:*",
-    "postgres": "4.2.0"
+    "postgres": "3.4.7"
   }
 }
