@@ -1,8 +1,12 @@
 # VibeGuard
 
+[![CI](https://github.com/sakeeo/vibeguard/actions/workflows/ci.yml/badge.svg)](https://github.com/sakeeo/vibeguard/actions/workflows/ci.yml) [![Lisensi: Apache-2.0](https://img.shields.io/badge/lisensi-Apache--2.0-blue.svg)](LICENSE) · [Halaman proyek](https://sakeeo.github.io/vibeguard/)
+
 Scanner keamanan **lokal** untuk aplikasi buatan AI (vibe coding: Lovable, Bolt, Cursor, dll.). VibeGuard berjalan di mesin Anda sendiri sebagai web dashboard lokal, tanpa pendaftaran, akun, atau paket berbayar.
 
-> 🚧 Status: dalam pengembangan — dashboard lokal, 23 aturan (web, Supabase, repo), CLI + SARIF, dan MCP sudah jalan; rilis npm menyusul. Rencana per fase ada di [`docs/superpowers/plans/`](docs/superpowers/plans/2026-11-30-00-roadmap.md).
+![Demo: memindai URL, membaca laporan, menyalin perbaikan](docs/assets/demo.gif)
+
+> 🚧 Status: v0.1 (pra-rilis) — dashboard lokal, 23 aturan (web, Supabase, repo), CLI + SARIF, dan MCP sudah jalan; paket npm siap dirilis. Rencana per fase ada di [`docs/superpowers/plans/`](docs/superpowers/plans/2026-11-30-00-roadmap.md).
 
 ## Apa yang diperiksa
 - Tabel Supabase / Firebase yang bisa dibaca tanpa login
@@ -62,6 +66,13 @@ Tool (semua hanya baca): `scan_path`, `scan_url` (wajib `i_own_this: true`), `li
 ## Supabase milik sendiri
 Di dashboard: **Pengaturan → Supabase**, tempel connection string role pembaca (SQL pembuatannya disediakan). VibeGuard hanya membaca katalog Postgres (RLS, policy, grant, bucket) dalam sesi read-only — isi tabel tidak pernah dibaca. Kredensial dienkripsi AES-256-GCM di `~/.vibeguard/`.
 
+## Docker (opsional)
+```bash
+docker build -t vibeguard .
+docker run --rm -p 127.0.0.1:4317:4317 -v vibeguard-data:/data --read-only --tmpfs /tmp vibeguard
+```
+Buka tautan ber-token yang dicetak di log. Container berjalan sebagai user non-root dengan filesystem read-only; petakan port **hanya** ke `127.0.0.1`.
+
 ## Mulai (developer)
 Prasyarat:
 - Node **22 LTS** (lihat `.nvmrc`)
@@ -88,7 +99,10 @@ Isi `LLM_BASE_URL`, `LLM_API_KEY`, dan `LLM_MODEL` dengan endpoint yang kompatib
 ## Keamanan repo
 - Hook pre-commit `gitleaks` menolak commit yang berisi secret. Peringatan palsu yang sudah ditinjau dicatat di `.gitleaksignore`.
 - CI gagal kalau ada dependensi berlisensi AGPL/ELv2/SSPL atau tanpa lisensi yang jelas.
-- Celah keamanan di VibeGuard sendiri: laporkan secara privat (lihat `SECURITY.md`, segera menyusul).
+- Celah keamanan di VibeGuard sendiri: laporkan secara privat (lihat [`SECURITY.md`](SECURITY.md)).
+
+## Kontribusi
+Lihat [`CONTRIBUTING.md`](CONTRIBUTING.md) (DCO, aturan main mode pasif, korpus uji) dan [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Riwayat perubahan: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Lisensi
-[Apache License 2.0](LICENSE). Alat pihak ketiga (Gitleaks, Nuclei, Trivy, OSV-Scanner, retire.js, splinter, Opengrep) dijalankan sebagai proses terpisah dan tetap memakai lisensinya masing-masing (lihat [`NOTICE`](NOTICE)).
+[Apache License 2.0](LICENSE). Komponen dan data pihak ketiga tercantum di [`THIRD_PARTY.md`](THIRD_PARTY.md) dan [`NOTICE`](NOTICE).
