@@ -1,5 +1,5 @@
 # ADR-0007: Hosting dan lokasi data di Indonesia
-- **Status:** Diterima (lokasi). Pilihan penyedia: **Terbuka**.
+- **Status:** Digantikan oleh ADR-0012 (1 Desember 2026, pivot ke alat pribadi open source)
 - **Tanggal:** 30 November 2026
 
 ## Keputusan

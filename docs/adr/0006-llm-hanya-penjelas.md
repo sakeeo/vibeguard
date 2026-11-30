@@ -1,5 +1,5 @@
 # ADR-0006: LLM hanya sebagai penjelas — DeepSeek API
-- **Status:** Diterima
+- **Status:** Digantikan oleh ADR-0016 (1 Desember 2026, pivot ke alat pribadi open source)
 - **Tanggal:** 30 November 2026
 - **Penyedia:** DeepSeek API, dipilih oleh pemilik produk
 

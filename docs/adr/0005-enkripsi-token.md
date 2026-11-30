@@ -1,5 +1,5 @@
 # ADR-0005: Enkripsi token pengguna
-- **Status:** Usulan
+- **Status:** Digantikan oleh ADR-0015 (1 Desember 2026, pivot ke alat pribadi open source)
 
 ## Konteks
 Integrasi Supabase menyimpan token milik pengguna (NFR-05, UU PDP). Kalau database VibeGuard bocor, token itu tidak boleh ikut bocor dalam bentuk yang bisa dipakai.

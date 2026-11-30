@@ -23,6 +23,42 @@ Kriteria penerimaan umum (*Definition of Done*) untuk setiap story:
 | 5 | CLI, MCP, paket | E8, E9, E10 |
 | 6 | Korpus, keamanan, rilis | E11, E12 |
 
+
+> ## ⚠️ Perubahan v2 (1 Desember 2026)
+> Software Engineering akan menyusun ulang roadmap dan rencana. Ini dampaknya ke backlog.
+>
+> **Dihapus:**
+> - E6-2 dan E6-3 (email dan login);
+> - E6-5 (verifikasi `.well-known`);
+> - E7-3 (logo agensi);
+> - E8-4 (upload);
+> - E9-3 (token MCP);
+> - seluruh E10 (paket dan DOKU);
+> - E12-5 diubah menjadi dokumen open source.
+>
+> **Diubah:**
+> - E1-3 dan E1-5: migrasi ke SQLite dan runner di dalam proses (ADR-0013). Kode Postgres dan pg-boss Fase 1 diganti.
+> - E4-1 dan E4-2: kredensial Supabase lokal (ADR-0015), tanpa OAuth.
+> - E5-2: LLM opsional dengan key milik pengguna, dan template jadi default.
+> - E6-1: beranda lokal tanpa rate limit per IP.
+> - E6-4: kelola target dan riwayat, tanpa tes IDOR.
+>
+> **Baru:**
+>
+> | ID | Story | Prio | Poin |
+> | :--- | :--- | :---: | :---: |
+> | V2-1 | Sebagai pengguna, saya menjalankan `npx vibeguard ui` dan dashboard terbuka di `127.0.0.1` | M | 3 |
+> | V2-2 | Sebagai sistem, API lokal menolak `Origin`/`Host` asing dan request tanpa token lokal (T28–T30) | M | 3 |
+> | V2-3 | Sebagai pengguna, saya wajib mencentang persetujuan sebelum scan URL, dan persetujuan itu tercatat di audit log (FR-23) | M | 2 |
+> | V2-4 | Sebagai pengunjung repo, saya membuka mode demo tanpa kredensial (FR-25) | M | 3 |
+> | V2-5 | Sebagai pengguna, saya mengatur kredensial, LLM, retensi, dan "hapus semua data" di halaman Pengaturan | M | 3 |
+> | V2-6 | Sebagai sistem, kredensial disimpan di keychain atau file terenkripsi (ADR-0015) | M | 3 |
+> | V2-7 | Sebagai maintainer, repo memuat LICENSE (Apache-2.0), NOTICE, THIRD_PARTY, CONTRIBUTING (DCO), SECURITY, CODE_OF_CONDUCT, dan template issue | M | 2 |
+> | V2-8 | Sebagai pengunjung, README berisi demo GIF, cara pasang, arsitektur, dan kebijakan pemakaian yang sah | M | 2 |
+> | V2-9 | Sebagai sistem, binary alat diunduh saat pemasangan dengan checksum terverifikasi | M | 3 |
+>
+> **Perkiraan total:** sekitar 150 poin, turun dari sekitar 200. Angka ini belum dikalibrasi dengan kapasitas tim.
+
 ---
 
 ## E1. Fondasi (minggu 1)

@@ -8,6 +8,26 @@
 
 Semua kanal memakai **satu skema temuan**: web, API, CLI, MCP, SARIF, dan PDF. Skema itu didefinisikan sebagai berkas JSON Schema di paket `core` dan menjadi sumber kebenaran tunggal. Tipe TypeScript dihasilkan dari skema tersebut.
 
+
+> ## ⚠️ Perubahan v2 (1 Desember 2026)
+> - **Skema `Finding`/`ScanResult` (§1) dan profil SARIF (§4)** tidak berubah. Di `ScanResult`, `projectId` diganti `targetId`.
+> - **CLI (§2):**
+>   - `login`, `logout`, `--upload`, dan `--project` dihapus.
+>   - Perintah baru: `vibeguard ui [--port 4477] [--host 127.0.0.1] [--no-open]`, `vibeguard purge`, `vibeguard demo`.
+>   - `scan-url` berjalan lokal tanpa server dan wajib `--i-own-this` atau persetujuan interaktif (FR-23).
+>   - Kode keluar baru `5` = persetujuan tidak diberikan.
+> - **MCP (§3):**
+>   - Transport **stdio** (`vibeguard mcp`), tanpa OAuth atau token.
+>   - Tool `scan_project` diganti `scan_target`, dan `list_projects` diganti `list_targets`.
+>   - `scan_url` wajib parameter `consent: true`.
+>   - Pembungkus data tidak tepercaya tetap berlaku.
+> - **REST (§5):** sekarang berupa **API lokal internal** untuk dashboard (`http://127.0.0.1:<port>/api/v1`), bukan API publik.
+>   - **Dihapus:** `/unlock`, `/verifications*`, `/integrations/supabase/connect|callback`, `/uploads`, `/webhooks/doku`, dan skema auth `session`/`bearer`/`guest`.
+>   - **Diubah:** `/projects` diganti `/targets`. Integrasi diganti `/connections` (POST menyimpan kredensial ke keychain, DELETE menghapusnya).
+>   - **Baru:** `GET/PUT /settings`, `POST /purge`, `GET /demo`.
+>   - **Keamanan:** semua request wajib token lokal (cookie) dan `Origin`/`Host` yang diizinkan (T28–T29).
+> - Rincian ada di [openapi.yaml](openapi.yaml) v2.
+
 ---
 
 ## 1. Skema JSON

@@ -1,21 +1,18 @@
 openapi: 3.1.0
 info:
   title: VibeGuard API
-  version: 1.0.0-draft
-  description: Draf kontrak API v1. Lihat INTERFACE_CONTRACT.md.
+  version: 2.0.0-draft
+  description: API LOKAL internal untuk dashboard (v2, ADR-0012). Wajib token lokal + Origin/Host yang diizinkan. Lihat INTERFACE_CONTRACT.md.
 servers:
-  - url: http://localhost:3000
-    description: Dev lokal
-  - url: https://api.vibeguard.id
-    description: Produksi (domain belum final)
+  - url: http://127.0.0.1:4477/api
+    description: Server lokal (port default usulan)
 security:
-  - session: []
-  - bearer: []
+  - localToken: []
 paths:
   /v1/scans:
     post:
       summary: Buat scan pasif URL
-      security: [{}, {session: []}, {bearer: []}]
+      security: [{localToken: []}]
       requestBody:
         required: true
         content:
@@ -25,7 +22,8 @@ paths:
               required: [url]
               properties:
                 url: {type: string, format: uri, maxLength: 2048}
-                projectId: {type: string}
+                targetId: {type: string}
+                consent: {type: boolean, const: true, description: FR-23}
       responses:
         '202':
           description: Diterima ke antrian
@@ -36,14 +34,13 @@ paths:
                 properties:
                   scanId: {type: string}
                   status: {type: string, enum: [queued]}
-                  guestToken: {type: string, description: Hanya untuk anonim}
         '400': {$ref: '#/components/responses/Problem'}
         '422': {$ref: '#/components/responses/Problem'}
         '429': {$ref: '#/components/responses/Problem'}
   /v1/scans/{scanId}:
     get:
       summary: Status dan hasil scan
-      security: [{session: []}, {bearer: []}, {guest: []}]
+      security: [{localToken: []}]
       parameters: [{$ref: '#/components/parameters/scanId'}]
       responses:
         '200':
@@ -72,23 +69,6 @@ paths:
           description: OK
           content:
             application/pdf: {schema: {type: string, format: binary}}
-  /v1/scans/{scanId}/unlock:
-    post:
-      summary: Kirim email untuk membuka laporan lengkap
-      security: [{guest: []}]
-      parameters: [{$ref: '#/components/parameters/scanId'}]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [email]
-              properties:
-                email: {type: string, format: email}
-      responses:
-        '202': {description: Email magic link dikirim}
-        '429': {$ref: '#/components/responses/Problem'}
   /v1/findings/{findingId}:
     patch:
       summary: Ubah status temuan (FR-08)
@@ -110,7 +90,7 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Finding'}
-  /v1/projects:
+  /v1/targets:
     get:
       summary: Daftar proyek
       parameters:
@@ -124,7 +104,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  items: {type: array, items: {$ref: '#/components/schemas/Project'}}
+                  items: {type: array, items: {$ref: '#/components/schemas/Target'}}
                   nextCursor: {type: [string, 'null']}
     post:
       summary: Buat proyek
@@ -143,98 +123,64 @@ paths:
           description: Dibuat
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/Project'}
-        '402': {$ref: '#/components/responses/Problem'}
-  /v1/projects/{projectId}/verifications:
-    post:
-      summary: Mulai verifikasi .well-known
-      parameters: [{$ref: '#/components/parameters/projectId'}]
-      responses:
-        '201':
-          description: Token verifikasi
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  method: {type: string, enum: [well_known]}
-                  path: {type: string, example: /.well-known/vibeguard-verification.txt}
-                  token: {type: string}
-                  expiresAt: {type: string, format: date-time}
-  /v1/projects/{projectId}/verifications/check:
-    post:
-      summary: Periksa file verifikasi
-      parameters: [{$ref: '#/components/parameters/projectId'}]
-      responses:
-        '200':
-          description: Hasil
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  verified: {type: boolean}
-                  reason: {type: string}
-  /v1/integrations/supabase/connect:
-    get:
-      summary: Redirect ke OAuth Supabase
-      parameters:
-        - {name: projectId, in: query, required: true, schema: {type: string}}
-      responses:
-        '302': {description: Redirect}
-  /v1/integrations/supabase/callback:
-    get:
-      summary: Callback OAuth Supabase
-      security: [{}]
-      parameters:
-        - {name: code, in: query, required: true, schema: {type: string}}
-        - {name: state, in: query, required: true, schema: {type: string}}
-      responses:
-        '302': {description: Kembali ke dashboard}
-  /v1/integrations/{integrationId}:
+              schema: {$ref: '#/components/schemas/Target'}
+  /v1/connections/{connectionId}:
     delete:
-      summary: Cabut dan hapus token integrasi
+      summary: Hapus kredensial dari keychain
       parameters:
-        - {name: integrationId, in: path, required: true, schema: {type: string}}
+        - {name: connectionId, in: path, required: true, schema: {type: string}}
       responses:
         '204': {description: Dihapus}
-  /v1/uploads:
+  /v1/connections:
     post:
-      summary: Unggah temuan dari CLI (Pro)
-      security: [{bearer: []}]
+      summary: Simpan kredensial (Supabase PAT/role baca, key LLM) ke keychain
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [projectId, result]
+              required: [provider, method, secret]
               properties:
-                projectId: {type: string}
-                result: {$ref: '#/components/schemas/ScanResult'}
+                targetId: {type: string}
+                provider: {type: string, enum: [supabase, llm]}
+                method: {type: string, enum: [pat, pg_readonly, api_key]}
+                secret: {type: string, writeOnly: true}
       responses:
-        '201': {description: Tersimpan}
-        '403': {$ref: '#/components/responses/Problem'}
-  /v1/webhooks/doku:
-    post:
-      summary: Notifikasi pembayaran DOKU
-      security: [{}]
-      description: Wajib validasi tanda tangan; idempoten per ID transaksi (ADR-0010). Skema body mengikuti dokumentasi DOKU (belum dicek).
+        '201': {description: Tersimpan; respons hanya berisi hint tersamar}
+  /v1/settings:
+    get:
+      summary: Baca pengaturan
+      responses:
+        '200': {description: OK}
+    put:
+      summary: Ubah pengaturan (retention_days, locale, llm_enabled)
       requestBody:
         required: true
         content:
           application/json: {schema: {type: object}}
       responses:
-        '200': {description: Diterima}
-        '401': {description: Tanda tangan tidak valid}
+        '200': {description: OK}
+  /v1/purge:
+    post:
+      summary: Hapus semua data lokal
+      responses:
+        '204': {description: Terhapus}
+  /v1/demo:
+    get:
+      summary: Laporan demo dari korpus (FR-25)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ScanResult'}
 components:
   securitySchemes:
-    session: {type: apiKey, in: cookie, name: vg_session}
-    bearer: {type: http, scheme: bearer}
-    guest: {type: apiKey, in: header, name: X-Guest-Token}
+    localToken: {type: apiKey, in: cookie, name: vg_local}
   parameters:
     scanId: {name: scanId, in: path, required: true, schema: {type: string}}
-    projectId: {name: projectId, in: path, required: true, schema: {type: string}}
+    targetId: {name: targetId, in: path, required: true, schema: {type: string}}
   responses:
     Problem:
       description: RFC 9457 Problem Details
@@ -257,7 +203,7 @@ components:
       properties:
         id: {type: string}
         schemaVersion: {type: string}
-        projectId: {type: [string, 'null']}
+        targetId: {type: [string, 'null']}
         target:
           type: object
           properties:
@@ -288,7 +234,7 @@ components:
         startedAt: {type: string, format: date-time}
         completedAt: {type: string, format: date-time}
         expiresAt: {type: string, format: date-time}
-    Project:
+    Target:
       type: object
       properties:
         id: {type: string}

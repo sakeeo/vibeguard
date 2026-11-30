@@ -1,5 +1,5 @@
 # ADR-0009: Autentikasi pengguna
-- **Status:** Diterima
+- **Status:** Digantikan oleh ADR-0012 (1 Desember 2026, pivot ke alat pribadi open source)
 - **Tanggal:** 30 November 2026
 
 ## Keputusan

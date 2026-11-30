@@ -1,5 +1,5 @@
 # ADR-0002: Antrian job di Postgres
-- **Status:** Usulan
+- **Status:** Digantikan oleh ADR-0013 (1 Desember 2026, pivot ke alat pribadi open source)
 
 ## Konteks
 Volume awal kecil, ditargetkan sekitar 300 scan dalam 60 hari. Postgres sudah dipakai untuk data utama.

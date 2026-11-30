@@ -14,6 +14,25 @@
 
 Nilai risiko adalah penilaian awal (dampak × kemungkinan) sebelum kontrol diterapkan.
 
+
+> ## ⚠️ Perubahan v2 (1 Desember 2026): alat pribadi local-first
+> **Ancaman yang tidak berlaku lagi:**
+> - T10 (IDOR antarpengguna), T11 (pengambilalihan akun), T12, T13 (verifikasi), T15 (token MCP), T18 sebagian, T22 (tautan berbagi), T25 dalam bentuk lama, dan T26 (webhook DOKU).
+> - T27 diubah: cakupan token ditentukan pengguna. Dokumentasi menyarankan role baca saja.
+>
+> **Ancaman yang tetap berlaku:** T01–T09, T14, T16, T17, T19–T21, T23, dan T24.
+>
+> **Ancaman baru:**
+>
+> | ID | Komponen | STRIDE | Ancaman | Risiko | Kontrol |
+> | :--- | :--- | :--- | :--- | :---: | :--- |
+> | T28 | API lokal | S/E | Situs jahat di browser yang sama memanggil `http://127.0.0.1:<port>/api` (CSRF) | T | Token lokal (cookie `SameSite=Strict`), cek `Origin`, tanpa CORS, request yang mengubah data wajib header khusus |
+> | T29 | API lokal | S | DNS rebinding ke localhost | T | Allowlist header `Host` (`127.0.0.1`, `localhost`) |
+> | T30 | Server | I/E | Pengguna menjalankan dengan `--host 0.0.0.0` sehingga dashboard terbuka di jaringan | S | Peringatan keras, token akses wajib, dan default tetap `127.0.0.1` |
+> | T31 | Penyimpanan | I | File `~/.vibeguard/` (laporan berisi peta celah) dibaca proses atau pengguna lain | S | Izin folder 0700 dan file 0600, kredensial dienkripsi (ADR-0015) |
+> | T32 | Distribusi | T | Pemakai memodifikasi fork untuk menghapus rate limit atau persetujuan, lalu memindai situs orang lain | S | Tidak bisa dicegah secara teknis. Diatasi dengan kebijakan pemakaian di README, User-Agent yang jujur, dan tanggung jawab hukum pada pemakai. |
+> | T33 | Rilis | T | Paket npm atau binary alat yang diunduh saat pemasangan dimodifikasi | T | npm provenance, checksum binary alat, versi dipin |
+
 ## 1. Aset yang dilindungi
 | Aset | Mengapa penting |
 | :--- | :--- |

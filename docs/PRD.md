@@ -1,265 +1,150 @@
-# PRD — VibeGuard (MVP)
+# PRD — VibeGuard
 
 | | |
 | :--- | :--- |
-| Status | Draf v1.0, menunggu persetujuan |
-| Penyetuju | Pemilik produk (stakeholder tunggal) |
-| Tanggal | 30 November 2026 |
-| Target rilis MVP | 6 minggu sejak PRD disetujui |
+| Status | Draf **v2.0**: pivot dari SaaS menjadi alat pribadi open source. Versi v1.0 tersimpan di riwayat git. |
+| Penyetuju | Pemilik produk |
+| Tanggal | 1 Desember 2026 |
+| Lisensi | Apache-2.0 (ADR-0014) |
+| Bentuk | Web app dengan dashboard lokal, ditambah CLI dan MCP lokal (ADR-0012) |
 
-Kode kebutuhan: **FR** = fungsional, **NFR** = non-fungsional. **[standar]** berarti berasal dari standar global. **[rancangan]** berarti keputusan desain produk.
+Kode kebutuhan: **FR** = fungsional, **NFR** = non-fungsional. Label **[dihapus v2]** menandai kebutuhan dari v1.0 yang sudah tidak berlaku. Nomornya tidak dipakai ulang.
 
 ---
 
-## 1. Latar belakang dan masalah
-Aplikasi buatan AI (Lovable, Bolt, Cursor, VibeCoder) cepat jadi, tetapi sering bocor tanpa disadari pembuatnya. Pola yang paling sering muncul:
-- Tabel Supabase terbuka. Sekitar 57% aplikasi berbasis Supabase yang dipindai bisa dibaca tanpa login.
-- Secret ada di frontend. Ditemukan pada sekitar 1 dari 23 aplikasi.
-- Webhook pembayaran tidak divalidasi.
+## 1. Latar belakang
+Aplikasi buatan AI (Lovable, Bolt, Cursor) cepat jadi, tetapi sering bocor tanpa disadari pembuatnya. Pola yang paling sering muncul:
+- tabel Supabase terbuka;
+- secret ada di frontend;
+- webhook pembayaran tidak divalidasi.
 
-*Angka statistik di atas berasal dari riset sebelumnya. Sumber primernya perlu dilampirkan sebelum dipakai untuk pemasaran.*
+*Angka statistik dari riset v1 (57%, 1 dari 23) belum ada sumbernya. Jangan dicantumkan di README sebelum sumbernya ditemukan.*
 
-## 2. Tujuan produk
-VibeGuard memindai aplikasi buatan AI dan memberikan:
-- satu skor keamanan A–F yang mencakup frontend, database, dan webhook;
-- laporan dalam bahasa awam Indonesia;
-- saran perbaikan yang siap ditempel, termasuk prompt untuk builder AI.
+## 2. Tujuan
+VibeGuard adalah alat **pribadi, local-first, dan open source** untuk memindai aplikasi buatan AI. Alat ini memberikan:
+- skor A–F;
+- laporan berbahasa Indonesia, dalam versi awam dan teknis;
+- saran perbaikan siap tempel, termasuk prompt untuk builder AI.
 
-### Pembeda
-| Kemampuan | VibeGuard | Snyk/Semgrep/ZAP | Supabase Advisor |
-| :--- | :---: | :---: | :---: |
-| Frontend + DB + webhook dalam satu skor | ✓ | — | — |
-| Bahasa awam Indonesia | ✓ | — | — |
-| Pemeriksaan Midtrans/Xendit/DOKU | ✓ | — | — |
-| Prompt perbaikan untuk builder AI | ✓ | — | — |
-| MCP untuk agen AI | ✓ | — | — |
-| Opsi audit oleh manusia | ✓ | — | — |
+Selain itu, proyek ini menjadi **portofolio**. Kualitas arsitektur, keamanan, dan akurasi aturan harus terlihat dan bisa diperiksa orang lain.
+
+### Bukan tujuan (v2)
+- Akun, pendaftaran, login, admin, paket/tier, dan pembayaran.
+- Layanan hosting milik VibeGuard. Setiap pemakai menjalankan alat ini sendiri.
+- Audit manual sebagai jasa.
 
 ## 3. Pengguna
-| Persona | Profil | Kanal |
-| :--- | :--- | :--- |
-| P1 (utama) | Founder non-teknis dengan MVP buatan AI yang sudah punya pengguna | Web scanner, laporan awam, prompt perbaikan |
-| P2 | Developer yang memakai Cursor/Claude Code | CLI, MCP |
-| Sekunder | Startup awal yang butuh laporan untuk investor; agensi/software house yang menyerahkan aplikasi ke klien | Paket Agensi, add-on |
-
-Bukan target MVP: tim keamanan enterprise.
-
-**Pasar:** Indonesia dulu, dengan laporan berbahasa Indonesia dan acuan UU PDP/ITE. Sistem dibangun siap i18n sejak awal. Laporan berbahasa Inggris menyusul di fase 2.
+| Pengguna | Kebutuhan |
+| :--- | :--- |
+| Pemilik repo (pengguna utama) | Memindai aplikasinya sendiri lewat dashboard lokal atau CLI |
+| Developer yang meng-clone repo | Bisa menjalankan alat ini dalam ≤ 5 menit dan mencoba mode demo tanpa setup |
+| Pengunjung GitHub atau perekrut | Memahami nilai proyek dari README, demo, dan dokumentasi arsitektur |
 
 ## 4. Cakupan
 
-### 4.1 Kanal, sesuai urutan prioritas
-1. Web scanner (URL), sebagai pintu masuk gratis.
-2. CLI (`npx vibeguard`).
-3. MCP server, hanya untuk scan dan saran perbaikan.
-4. Integrasi Supabase memakai token baca untuk pemeriksaan RLS dan grant.
+### 4.1 Kanal
+1. **Web app lokal:** `vibeguard ui` membuka dashboard di `http://127.0.0.1:<port>`. Kanal utama.
+2. **CLI:** `vibeguard scan <path>` dan `vibeguard scan-url <url>`. Berjalan tanpa server.
+3. **MCP lokal:** transport stdio, hanya tool baca.
+4. **Integrasi Supabase:** memakai kredensial milik pengguna yang disimpan lokal (ADR-0015).
 
-### 4.2 Di luar MVP (fase 2)
-- GitHub App/Action (SARIF diunggah otomatis). Ekspor SARIF dari CLI tetap masuk MVP.
-- Integrasi Cloudflare.
-- Mode aktif: OWASP ZAP, uji IDOR/BOLA, uji login/reset password.
-- `apply_fix` lewat MCP.
-- Integrasi token Firebase.
-- Verifikasi kepemilikan lewat DNS TXT dan token GitHub.
-- Laporan berbahasa Inggris.
+### 4.2 Scan URL publik
+Fitur ini **tetap ada**. Karena alat ini bisa dipakai siapa saja, kontrolnya ada di FR-12, FR-23, NFR-04, dan anti-SSRF (ADR-0004).
 
-## 5. Standar acuan
-| Standar | Versi | Dipakai untuk |
+### 4.3 Fase berikutnya
+Fitur berikut belum dikerjakan sekarang:
+- GitHub Action (SARIF);
+- mode aktif;
+- `apply_fix`;
+- laporan bahasa Inggris.
+
+## 5. Kebutuhan fungsional
+Kebutuhan berikut tetap berlaku seperti di v1.0. Detailnya ada di RULE_CATALOG, SCORING_SPEC, dan INTERFACE_CONTRACT.
+
+| Kode | Ringkasan | Catatan v2 |
 | :--- | :--- | :--- |
-| OWASP Top 10 | 2025 | Kategori temuan web |
-| OWASP ASVS | 5.0.0 | Checklist audit (L1), baseline VibeGuard sendiri (L2) |
-| OWASP Top 10 untuk LLM | 2025 | Temuan endpoint AI dan keamanan MCP |
-| CWE | — | ID kelemahan per temuan |
-| CVSS 4.0, EPSS, CISA KEV | — | Prioritas celah library |
-| SARIF | 2.1.0 | Format laporan CI |
-| Supabase RLS docs | Terbaru | Aturan Supabase |
-| MCP Security Best Practices | 2025-11-25 | Keamanan MCP server |
-| RFC 9116 | — | security.txt milik VibeGuard |
-| NIST SSDF, ISO/IEC 29147 | — | Proses pengembangan aman dan pengungkapan celah (belum dicek ke sumber) |
+| FR-01 | Setiap temuan memuat ID aturan, OWASP, CWE, risiko, bukti tersamar, dan perbaikan | Tetap |
+| FR-02 | Cakupan pemeriksaan: Supabase, Firebase, secret, header, library, webhook pembayaran, AI, error | Tetap. Firebase dan webhook Midtrans/Xendit/DOKU belum diputuskan untuk dipangkas, jadi tetap masuk. |
+| FR-03 | Empat pemeriksaan Supabase | Tetap |
+| FR-04 | Audit manual ASVS | **[dihapus v2]** |
+| FR-05–07 | CVSS/EPSS/KEV, matriks risiko, skor A–F | Tetap |
+| FR-08 | Tandai "bukan masalah" atau "risiko diterima" | Tetap, disimpan lokal |
+| FR-09–11 | SARIF, JSON/HTML/PDF, penyamaran secret | Tetap |
+| FR-12 | Mode pasif saja; isi data target tidak disimpan | Tetap |
+| FR-13 | Secret yang ditemukan tidak dicoba | Tetap |
+| FR-14 | Kanal pelaporan celah | Diubah menjadi `SECURITY.md` dan GitHub Security Advisories |
+| FR-15–16 | Token dan OAuth MCP | **[dihapus v2]**. MCP memakai stdio lokal tanpa token. |
+| FR-17 | Output MCP diperlakukan sebagai data tidak tepercaya | Tetap |
+| FR-18 | Pemisahan `scan` dan `apply_fix` | Tetap. `apply_fix` belum ada. |
+| FR-19 | Saran perbaikan siap tempel | Tetap |
+| FR-20 | Verifikasi kepemilikan `.well-known` | **[dihapus v2]**. Diganti FR-23. |
+| FR-21–22 | Akun, login, paket, harga | **[dihapus v2]** |
 
-## 6. Kebutuhan fungsional
+### Kebutuhan baru di v2
+- **FR-23 [rancangan]:** setiap scan URL meminta persetujuan eksplisit "Saya pemilik aplikasi ini atau punya izin tertulis".
+  - Persetujuan dicatat di `audit_log` lokal.
+  - CLI memerlukan flag `--i-own-this` atau prompt interaktif.
+- **FR-24 [rancangan]:** dashboard lokal memiliki halaman berikut:
+  - **Beranda:** input URL, path repo, dan riwayat scan;
+  - **Progres;**
+  - **Laporan;**
+  - **Detail temuan;**
+  - **Pengaturan:** kredensial Supabase, key LLM (opsional), masa simpan data, dan hapus semua data.
+- **FR-25 [rancangan]:** **mode demo**. Laporan contoh dari korpus aplikasi rentan bisa dibuka tanpa scan dan tanpa kredensial.
+- **FR-26 [rancangan]:** **pemasangan satu perintah**: `npx vibeguard ui`, atau `pnpm install && pnpm start` dari clone. Docker tidak wajib.
+- **FR-27 [usulan, ADR-0016]:** LLM bersifat opsional dan memakai key milik pengguna. Tanpa key, penjelasan diambil dari template aturan.
 
-### 6.1 Taksonomi temuan
-**FR-01 [standar]:** setiap temuan wajib memuat:
-- ID aturan;
-- kategori OWASP Top 10:2025;
-- CWE;
-- tingkat risiko;
-- bukti berupa lokasi dan potongan kode/data yang sudah disamarkan;
-- langkah perbaikan.
+## 6. Kebutuhan non-fungsional
+| Kode | Kebutuhan | Target | Catatan v2 |
+| :--- | :--- | :--- | :--- |
+| NFR-01–03 | Aturan deterministik, korpus uji, peringatan palsu di bawah 10% | Tetap | |
+| NFR-04 | Batas laju 1 request/detik per domain, User-Agent dengan URL repo | Tetap | Wajib dan tidak bisa dimatikan lewat konfigurasi |
+| NFR-05 | Kredensial dienkripsi lokal, isi data target tidak disimpan, retensi scan | Default 90 hari, bisa diatur | ADR-0015 |
+| NFR-06 | Log audit lokal untuk setiap scan dan pemakaian kredensial | Tetap | |
+| NFR-07 | Review, scan dependensi, SBOM, npm provenance | Tetap | |
+| NFR-08 | ASVS 5.0 L2 | Diubah ke **L1** untuk aplikasi lokal tanpa akun, ditambah kontrol khusus localhost | Usulan |
+| NFR-09 | Dogfooding | Tetap | |
+| NFR-10–12 | Durasi scan dan pembaruan DB celah | Tetap | |
+| NFR-13 | Ketersediaan 99,5% | **[dihapus v2]** | Tidak ada layanan hosting |
+| NFR-14 | Hasil parsial kalau satu alat gagal | Tetap | |
+| NFR-15 | Siap i18n | Tetap | |
+| NFR-16 | Server lokal hanya mendengarkan `127.0.0.1` secara default; ada proteksi CSRF dan DNS rebinding | Wajib | ADR-0012 |
+| NFR-17 | Waktu dari clone sampai scan pertama (dengan mode demo) | ≤ 5 menit | Usulan |
+| NFR-18 | Berjalan di Linux, macOS, dan Windows (WSL) | Node 22 LTS | Usulan. Windows native belum dicek. |
 
-**FR-02 [rancangan]:** cakupan pemeriksaan.
-
-| Pemeriksaan | OWASP | Contoh CWE | Kanal | MVP |
-| :--- | :--- | :--- | :--- | :---: |
-| Tabel Supabase tanpa RLS, atau policy `using (true)` | A01 | 284/639 | Web (pasif), integrasi Supabase | ✓ |
-| Aturan Firestore/Storage Firebase terbuka | A01 | 284 | Web (pasif) | ✓ |
-| Header keamanan, CORS `*`, source map terbit | A02 | 16/942/540 | Web, CLI | ✓ |
-| Library bercelah | A03 | Sesuai CVE | Web (JS), CLI | ✓ |
-| Secret di frontend atau repo | A04/A02 | 798 | Web, CLI | ✓ |
-| Webhook pembayaran (Midtrans/Xendit/DOKU) tanpa validasi tanda tangan | A08 | 345 | CLI | ✓ |
-| Endpoint AI tanpa batas request | LLM10 | 770 | CLI | ✓ |
-| System prompt atau key AI terekspos | LLM07/LLM02 | 200 | Web, CLI | ✓ |
-| Stack trace bocor di pesan error | A10 | 209 | Web, CLI | ✓ |
-| IDOR/BOLA (pengguna A membaca data pengguna B) | A01 | 639 | Mode aktif | — |
-| Login/reset password lemah, tanpa batas percobaan | A07 | 307 | Mode aktif | — |
-
-*Pemetaan CWE adalah contoh, bukan daftar resmi.*
-
-**FR-03 [standar: Supabase]:** aturan Supabase memeriksa empat hal:
-1. RLS aktif di semua tabel pada skema yang diekspos API.
-2. Policy tidak terlalu longgar.
-3. Grant untuk `anon`/`authenticated` sudah dicabut di tabel yang tidak memerlukannya. Menambah policy tidak mencabut grant.
-4. `service_role` tidak pernah muncul di kode klien.
-
-**FR-04 [rancangan]:** audit manual adalah jasa manusia, bukan fitur otomatis. Di produk, ini muncul sebagai:
-- tombol "Minta audit";
-- checklist ASVS 5.0 L1 sebagai template kerja internal.
-
-Paket "siap investor" memakai ASVS L2.
-
-### 6.2 Penilaian risiko
-**FR-05 [standar]:** prioritas celah library:
-- tingkat keparahan memakai CVSS 4.0;
-- peluang eksploitasi memakai EPSS;
-- celah yang masuk CISA KEV otomatis naik ke prioritas tertinggi.
-
-**FR-06 [rancangan]:** temuan konfigurasi dinilai dengan matriks dampak × kemudahan eksploitasi, menghasilkan Kritis, Tinggi, Sedang, Rendah, atau Info. Contoh: tabel berisi data pribadi yang bisa dibaca anonim dinilai **Kritis**.
-
-**FR-07 [rancangan]:** skor A–F dihitung dari temuan terberat lebih dulu. Satu temuan Kritis membuat skor maksimal D. Rumus skor dipublikasikan.
-
-**FR-08 [rancangan]:** pengguna bisa menandai temuan sebagai "bukan masalah" atau "risiko diterima", dengan alasan. Tanda ini dipakai untuk memperbaiki aturan.
-
-### 6.3 Output dan laporan
-**FR-09 [standar: GitHub]:** CLI bisa mengekspor SARIF 2.1.0 dengan ketentuan:
-- `$schema` wajib ada;
-- ID aturan unik;
-- fingerprint per temuan;
-- ukuran maksimal 10 MB;
-- lolos Microsoft SARIF validator.
-
-**FR-10 [rancangan]:** format lain yang didukung:
-- JSON untuk API dan MCP;
-- laporan web dan PDF berbahasa Indonesia, dalam versi awam dan versi teknis.
-
-**FR-11 [rancangan]:** secret selalu disamarkan. Hanya 4 karakter awal dan akhir yang tampil, dan nilai utuhnya tidak pernah disimpan.
-
-**FR-19 [rancangan]:** setiap temuan punya saran perbaikan siap tempel: SQL policy, potongan kode, dan prompt untuk builder AI.
-
-### 6.4 Etika pemindaian
-**FR-12 [rancangan, dasar UU ITE]:**
-- **Mode pasif:** hanya membaca yang memang publik (HTML, JS, header). Untuk Supabase/Firebase, sistem hanya memeriksa apakah respons berhasil, tanpa menyimpan atau menampilkan isi datanya. Tidak ada login dan tidak ada request yang mengubah data.
-- **Mode aktif:** hanya boleh berjalan setelah kepemilikan terverifikasi dan pengguna menyetujui cakupannya. Mode ini masuk fase 2.
-
-**FR-13 [rancangan]:** secret yang ditemukan tidak pernah dicoba ke layanan penyedianya.
-
-**FR-14 [standar: RFC 9116]:** VibeGuard menerbitkan `/.well-known/security.txt` dan kebijakan pengungkapan celah. Temuan pada aplikasi orang lain dikirim secara privat.
-
-**FR-20 [rancangan]:** verifikasi kepemilikan di MVP:
-- file `.well-known` untuk URL;
-- token Supabase dengan cakupan baca untuk pemeriksaan database.
-
-### 6.5 MCP server
-**FR-15 [standar]:** MCP server tidak menerima token yang tidak diterbitkan untuk dirinya, dan tidak meneruskan token ke API lain (*token passthrough*).
-
-**FR-16 [standar]:** kalau MCP bertindak sebagai proxy OAuth, wajib ada:
-- persetujuan per klien;
-- pencocokan `redirect_uri` yang persis;
-- `state` sekali pakai.
-
-Dynamic Client Registration tidak dipakai.
-
-**FR-17 [rancangan, LLM01]:** isi halaman yang dipindai diperlakukan sebagai data tidak tepercaya. Isi itu dibungkus dan dibersihkan sebelum dikirim ke agen.
-
-**FR-18 [rancangan, LLM06]:** MVP hanya menyediakan alat `scan` yang bersifat baca. Kalau `apply_fix` ditambahkan di fase 2, alat itu wajib meminta konfirmasi pengguna dan tidak pernah menjalankan SQL ke database produksi tanpa persetujuan eksplisit.
-
-### 6.6 Akun dan paket
-**FR-21 [rancangan]:** akses per jenis fitur:
-- **Scan pasif tanpa daftar:** menampilkan skor dan 3 temuan teratas, dengan batas laju per IP.
-- **Laporan lengkap:** butuh email.
-- **CLI, MCP, dan integrasi Supabase:** butuh akun.
-
-**FR-22 [rancangan]:** paket dan harga (estimasi, perlu diuji ke pasar):
-
-| Paket | Isi | Harga |
-| :--- | :--- | :--- |
-| Gratis | Scan URL pasif, skor A–F, 3 temuan teratas | Rp0 |
-| Builder | Laporan lengkap, saran perbaikan, 3 proyek, scan ulang | Rp99–149 rb/bulan |
-| Pro | Isi Builder, ditambah CLI, MCP, integrasi Supabase, 10 proyek, pemantauan mingguan | Rp299–499 rb/bulan |
-| Agensi | Proyek tanpa batas, laporan berlogo sendiri | Rp1–2 jt/bulan |
-| Add-on audit manual | Audit oleh manusia | Rp2–7 jt |
-| Add-on "siap investor" | Audit, dokumen kebijakan, dan checklist UU PDP | Rp5–15 jt |
-
-## 7. Kebutuhan non-fungsional
-Semua angka target di bagian ini adalah **target awal**. Angka-angka ini dikalibrasi setelah uji korpus dan beta.
-
-| Kode | Kebutuhan | Target |
-| :--- | :--- | :--- |
-| NFR-01 | Keputusan "ada celah" dibuat oleh aturan deterministik (regex, AST, parser SQL, uji HTTP). LLM hanya menulis penjelasan. | Wajib |
-| NFR-02 | Setiap aturan punya kasus uji positif dan negatif, diuji pada korpus sekitar 20 aplikasi rentan buatan sendiri | Wajib |
-| NFR-03 | Tingkat peringatan palsu untuk temuan Kritis/Tinggi | Di bawah 10% |
-| NFR-04 | Batas laju mode pasif; User-Agent mencantumkan nama dan URL kontak | 1 request/detik per domain |
-| NFR-05 | Token pengguna dienkripsi, berizin minimal, dan bisa dicabut. Isi data target tidak disimpan. | Hasil scan disimpan 90 hari |
-| NFR-06 | Log audit untuk akses berbasis token dan scan aktif: siapa, kapan, target, cakupan | Wajib |
-| NFR-07 | Pengembangan aman: review kode, scan dependensi, SBOM, rilis CLI dengan npm provenance | Wajib |
-| NFR-08 | Aplikasi VibeGuard sendiri memenuhi ASVS 5.0 | Level 2 |
-| NFR-09 | Dogfooding: VibeGuard memindai dirinya sendiri | Setiap rilis |
-| NFR-10 | Durasi scan pasif URL | Di bawah 60 detik (p90) |
-| NFR-11 | Durasi scan CLI untuk repo di bawah 50 ribu baris | Di bawah 2 menit |
-| NFR-12 | Pembaruan database celah dan template | Harian |
-| NFR-13 | Ketersediaan web scanner | 99,5% |
-| NFR-14 | Kalau salah satu alat gagal, scan tetap menghasilkan hasil parsial berlabel jelas | Wajib |
-| NFR-15 | Seluruh teks antarmuka dan laporan siap i18n | Wajib |
-
-## 8. Kendala teknis
-| Kelompok | Alat |
+## 7. Teknologi
+| Kelompok | Pilihan |
 | :--- | :--- |
-| Mesin pemindai MVP | Gitleaks, Nuclei + templates, Trivy, OSV-Scanner, retire.js, Supabase splinter, Opengrep (dijalankan sebagai proses terpisah) |
-| Fase 2 | OWASP ZAP, hanya untuk mode aktif terverifikasi |
-| Dilarang | Kumpulan aturan Semgrep, TruffleHog (AGPL), Bearer (ELv2), karena lisensinya |
-| Aplikasi | Next.js (dashboard), worker Node + Playwright, Postgres, LLM hanya untuk penjelasan |
+| Aplikasi | Next.js (dashboard + API lokal), runner scan Node + Playwright |
+| Penyimpanan | **SQLite** (ADR-0013), berkas laporan di `~/.vibeguard/` |
+| Mesin pemindai | Gitleaks, Nuclei, Trivy, OSV-Scanner, retire.js, splinter, Opengrep (proses terpisah, ADR-0003) |
+| Dilarang | Aturan Semgrep, TruffleHog, Bearer |
+| Dihapus | Postgres, pg-boss, object storage S3, DOKU, Resend, OAuth Google/GitHub |
 
-Rincian seperti antrian, penyimpanan token, dan versi alat dicatat di ADR.
+## 8. Kelengkapan open source
+- `LICENSE` (Apache-2.0), `NOTICE`, dan `THIRD_PARTY.md`.
+- `README` berisi demo GIF, cara memasang, diagram arsitektur, dan **kebijakan pemakaian yang sah** (UU ITE).
+- `CONTRIBUTING.md` (DCO), `SECURITY.md`, `CODE_OF_CONDUCT.md`, dan template issue/PR.
+- CI publik dengan badge, serta rilis npm dengan provenance.
 
-## 9. Alur utama
-```mermaid
-flowchart LR
-  A[Masukkan URL] --> B[Scan pasif]
-  B --> C[Skor A-F + 3 temuan teratas]
-  C -->|isi email| D[Laporan lengkap + saran perbaikan]
-  D -->|berlangganan| E[Proyek, scan ulang, CLI/MCP]
-  E -->|verifikasi .well-known / token Supabase| F[Pemeriksaan RLS & grant]
-  D -->|Minta audit| G[Audit manual]
-```
+## 9. Kriteria penerimaan
+- Semua aturan Kritis/Tinggi lolos korpus, dengan peringatan palsu di bawah 10%.
+- SARIF lolos validator.
+- Tes otomatis membuktikan isi data target tidak disimpan.
+- Scan URL tidak bisa berjalan tanpa persetujuan (FR-23).
+- API lokal menolak request dengan `Origin`/`Host` asing (NFR-16).
+- MCP lolos uji prompt injection.
+- Mode demo bisa dibuka setelah clone tanpa kredensial apa pun.
 
-## 10. Metrik sukses (60 hari setelah rilis)
-- 300 scan gratis.
-- 30 akun terdaftar.
-- 10 pelanggan berbayar atau 2 audit manual.
-- Metrik pendukung:
-  - persentase temuan Kritis yang diperbaiki lalu dipindai ulang;
-  - retensi bulanan pelanggan berbayar.
+## 10. Metrik keberhasilan (portofolio)
+*Usulan, belum diputuskan:*
+- 23 aturan tercakup korpus, dengan presisi tercatat di README.
+- CI hijau dan cakupan tes inti ≥ 80%.
+- Waktu dari clone sampai scan pertama ≤ 5 menit.
 
-Kalau target tidak tercapai, VibeGuard diposisikan sebagai pintu masuk ke jasa audit, bukan produk utama.
-
-## 11. Kriteria penerimaan MVP
-- Semua aturan Kritis/Tinggi lolos korpus uji, dengan peringatan palsu di bawah 10%.
-- SARIF dari CLI lolos validator dan tampil di GitHub code scanning tanpa peringatan ganda.
-- Tes otomatis membuktikan mode pasif tidak menyimpan isi data target.
-- Pemeriksaan berbasis token Supabase tidak bisa berjalan tanpa verifikasi.
-- MCP lolos uji prompt injection dari halaman target.
-- Secret tersamarkan di semua format output.
-
-## 12. Jadwal (6 minggu)
-| Minggu | Pekerjaan |
-| :--- | :--- |
-| 1–3 | Mesin pemindai yang mengintegrasikan alat open-source; aturan Supabase/Firebase/secret/header |
-| 4–5 | Laporan web/PDF, skor, CLI + SARIF, MCP, integrasi Supabase |
-| 6 | Uji korpus, kalibrasi aturan, dogfooding, rilis |
-
-## 13. Risiko dan hal terbuka
-- **Risiko hukum (UU ITE):** dimitigasi dengan mode pasif yang ketat, FR-12, dan FR-13.
-- **Asumsi yang belum diuji:** harga paket dan target metrik.
-- **Belum diketahui:** cara resmi menaruh CVSS/EPSS di SARIF untuk GitHub. Perlu diuji langsung.
-- **Belum dicek ke sumber:** NIST SSDF, ISO/IEC 29147, CISA KEV, npm provenance.
-- **Sumber belum dilampirkan:** statistik 57% dan 1 dari 23 aplikasi.
+## 11. Hal terbuka
+1. **ADR-0016 (LLM opsional BYOK)** belum dijawab eksplisit oleh pemilik produk.
+2. **Firebase dan webhook pembayaran:** dipertahankan atau dipangkas.
+3. **Tenggat baru:** tenggat 6 minggu dari v1 belum dikonfirmasi ulang.
+4. **Metrik portofolio** di §10.
+5. **Statistik riset dan standar yang belum dicek** (lihat v1 §13) masih berlaku.

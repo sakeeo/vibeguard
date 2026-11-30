@@ -1,240 +1,163 @@
-# Data Model — VibeGuard (MVP)
+# Data Model — VibeGuard (v2, SQLite)
 
 | | |
 | :--- | :--- |
-| Status | Draf v1.0 |
-| Basis data | PostgreSQL (dev: server lokal) |
-| Acuan | [SAD.md](SAD.md), [INTERFACE_CONTRACT.md](INTERFACE_CONTRACT.md), NFR-05/06, FR-11/12 |
+| Status | Draf **v2.0**. Menggantikan model Postgres v1.0 (lihat riwayat git). |
+| Basis data | SQLite, satu file `~/.vibeguard/vibeguard.db`, mode WAL, `PRAGMA foreign_keys = ON` (ADR-0013) |
+| Acuan | ADR-0012, ADR-0013, ADR-0015, FR-08/11/12, NFR-05/06 |
 
 ## 1. Prinsip
-1. **Isi data target tidak pernah disimpan.** Ini mencakup body respons, baris tabel, dan isi file pengguna (FR-12).
-2. **Secret hanya disimpan dalam bentuk tersamarkan** (FR-11).
-3. **Token pihak ketiga dienkripsi** dengan envelope encryption (ADR-0005). Di database, token hanya ada sebagai `ciphertext`, `iv`, dan `wrapped_dek`.
-4. **Data scan dihapus otomatis setelah 90 hari.** Akun dan tagihan mengikuti masa simpan masing-masing (lihat §4).
-5. **Format ID:** prefiks + string acak 20 karakter, misalnya `scn_…`. ID tidak boleh bisa ditebak (T10).
+1. **Satu pengguna.** Tidak ada tabel akun, sesi, paket, atau pembayaran.
+2. **Isi data target tidak pernah disimpan** (FR-12). Secret selalu tersamar (FR-11).
+3. **Kredensial pihak ketiga tidak disimpan di database.** Kredensial disimpan di keychain atau di file terenkripsi (ADR-0015). Database hanya menyimpan *referensi*-nya.
+4. **ID memakai format prefiks + string acak**, seperti di v1. Skema JSON `Finding`/`ScanResult` tidak berubah.
+5. **Waktu disimpan sebagai teks ISO-8601 UTC.** Kolom JSON disimpan sebagai `TEXT` yang divalidasi dengan `json_valid`.
 
 ## 2. Diagram
 ```mermaid
 erDiagram
-  users ||--o{ auth_identities : has
-  users ||--o{ sessions : has
-  users ||--o{ projects : owns
-  users ||--o| subscriptions : has
-  projects ||--o{ verifications : has
-  projects ||--o{ integrations : has
-  projects ||--o{ scans : has
+  targets ||--o{ scans : has
+  targets ||--o{ connections : uses
   scans ||--o{ scan_tool_runs : has
   scans ||--o{ findings : has
-  findings ||--o{ finding_status_events : has
-  users ||--o{ audit_log : acts
-  subscriptions ||--o{ payments : has
-  guest_scans }o--|| scans : wraps
+  targets ||--o{ finding_triage : has
   rules ||--o{ findings : defines
+  settings
+  audit_log
 ```
 
 ## 3. Tabel
-
-### Akun dan autentikasi
 ```sql
-create table users (
-  id            text primary key,              -- usr_…
-  email         citext unique not null,
-  email_verified_at timestamptz,
-  locale        text not null default 'id',
-  plan          text not null default 'free' check (plan in ('free','builder','pro','agency')),
-  created_at    timestamptz not null default now(),
-  deleted_at    timestamptz                    -- soft delete, dibersihkan 30 hari
+-- Target yang pernah dipindai (pengganti "projects")
+create table targets (
+  id           text primary key,                       -- tgt_…
+  kind         text not null check (kind in ('url','repo','supabase')),
+  value        text not null,                          -- URL tanpa query / path absolut repo / project ref
+  label        text,
+  created_at   text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  unique (kind, value)
 );
 
-create table auth_identities (                 -- ADR-0009
-  id            text primary key,
-  user_id       text not null references users(id) on delete cascade,
-  provider      text not null check (provider in ('email','google','github')),
-  provider_uid  text not null,
-  created_at    timestamptz not null default now(),
-  unique (provider, provider_uid)
+-- Referensi kredensial (nilainya di keychain/file terenkripsi, ADR-0015)
+create table connections (
+  id           text primary key,                       -- con_…
+  target_id    text references targets(id) on delete cascade,
+  provider     text not null check (provider in ('supabase','llm')),
+  method       text not null check (method in ('pat','pg_readonly','api_key')),
+  secret_ref   text not null,                          -- mis. keychain:vibeguard/con_…
+  hint         text,                                   -- tersamar, mis. "sbp_…a9f2"
+  created_at   text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  last_used_at text
 );
 
-create table magic_link_tokens (
-  token_hash    bytea primary key,             -- sha256; token mentah tidak disimpan
-  email         citext not null,
-  expires_at    timestamptz not null,          -- +15 menit
-  used_at       timestamptz
-);
-
-create table sessions (
-  id_hash       bytea primary key,
-  user_id       text not null references users(id) on delete cascade,
-  created_at    timestamptz not null default now(),
-  expires_at    timestamptz not null,
-  revoked_at    timestamptz,
-  ip            inet, user_agent text
-);
-
-create table api_tokens (                      -- CLI & MCP
-  id            text primary key,
-  user_id       text not null references users(id) on delete cascade,
-  token_hash    bytea unique not null,
-  audience      text not null check (audience in ('cli','mcp')),
-  last_used_at  timestamptz,
-  expires_at    timestamptz,
-  revoked_at    timestamptz
-);
-```
-
-### Proyek, verifikasi, integrasi
-```sql
-create table projects (
-  id            text primary key,
-  owner_id      text not null references users(id) on delete cascade,
-  name          text not null,
-  url           text not null,
-  created_at    timestamptz not null default now()
-);
-
-create table verifications (                   -- FR-20
-  id            text primary key,
-  project_id    text not null references projects(id) on delete cascade,
-  method        text not null check (method in ('well_known','supabase_oauth')),
-  token_hash    bytea not null,
-  status        text not null check (status in ('pending','verified','expired','failed')),
-  verified_at   timestamptz,
-  expires_at    timestamptz not null
-);
-
-create table integrations (                    -- ADR-0005, ADR-0011
-  id            text primary key,
-  project_id    text not null references projects(id) on delete cascade,
-  provider      text not null check (provider in ('supabase')),
-  external_ref  text not null,                 -- supabase project ref
-  scopes        text[] not null,
-  access_ct     bytea not null, refresh_ct bytea,
-  iv            bytea not null, wrapped_dek bytea not null, kek_id text not null,
-  token_expires_at timestamptz,
-  status        text not null check (status in ('active','revoked','error')),
-  created_at    timestamptz not null default now(),
-  revoked_at    timestamptz
-);
-```
-
-### Scan dan temuan
-```sql
 create table scans (
-  id            text primary key,
-  project_id    text references projects(id) on delete cascade,
-  user_id       text references users(id) on delete set null,   -- null = anonim
-  target_type   text not null check (target_type in ('url','repo','supabase')),
-  target_value  text not null,                 -- URL / nama repo; tanpa query string
-  source        text not null check (source in ('web','cli_upload','mcp','api')),
-  status        text not null check (status in ('queued','running','completed','partial','failed')),
-  grade         char(1), points smallint,
+  id              text primary key,                    -- scn_…
+  target_id       text not null references targets(id) on delete cascade,
+  source          text not null check (source in ('ui','cli','mcp')),
+  mode            text not null default 'passive' check (mode = 'passive'),
+  status          text not null check (status in ('queued','running','completed','partial','failed')),
+  consent_at      text,                                -- FR-23; wajib untuk kind='url'
+  grade           text check (grade in ('A','B','C','D','E','F')),
+  points          integer check (points between 0 and 100),
   formula_version text,
-  rules_version text not null,
-  requester_ip_hash bytea,                     -- untuk rate limit/abuse, bukan IP mentah
-  created_at    timestamptz not null default now(),
-  started_at    timestamptz, completed_at timestamptz,
-  expires_at    timestamptz not null default now() + interval '90 days'
+  rules_version   text not null,
+  report_path     text,                                -- ~/.vibeguard/reports/…
+  error_code      text,
+  created_at      text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  started_at      text,
+  completed_at    text,
+  expires_at      text not null                        -- created_at + retensi (default 90 hari)
 );
-create index on scans (expires_at);
-create index on scans (project_id, created_at desc);
+create index scans_target_created on scans (target_id, created_at desc);
+create index scans_expires on scans (expires_at);
+create index scans_status on scans (status);
 
-create table guest_scans (                     -- akses anonim (FR-21)
-  scan_id       text primary key references scans(id) on delete cascade,
-  guest_token_hash bytea not null,
-  unlocked_email citext                         -- diisi setelah email diverifikasi
-);
-
-create table scan_tool_runs (                  -- NFR-14
-  scan_id       text references scans(id) on delete cascade,
-  tool          text not null,
-  version       text not null,
-  status        text not null check (status in ('ok','failed','timeout','skipped')),
-  duration_ms   integer,
-  error_code    text,                          -- tanpa pesan mentah dari target
+create table scan_tool_runs (                          -- NFR-14
+  scan_id      text not null references scans(id) on delete cascade,
+  tool         text not null,
+  version      text not null,
+  status       text not null check (status in ('ok','failed','timeout','skipped')),
+  duration_ms  integer,
+  error_code   text,
   primary key (scan_id, tool)
 );
 
 create table rules (
-  id            text primary key,              -- VG-SUPA-001
-  version       text not null,
-  severity      text not null,
-  owasp         text[] not null, cwe text[] not null,
-  enabled       boolean not null default true
+  id           text primary key,                       -- VG-SUPA-001
+  version      text not null,
+  severity     text not null check (severity in ('critical','high','medium','low','info','variable')),
+  owasp        text not null check (json_valid(owasp)),
+  cwe          text not null check (json_valid(cwe)),
+  enabled      integer not null default 1 check (enabled in (0,1))
 );
 
 create table findings (
-  id            text primary key,
-  scan_id       text not null references scans(id) on delete cascade,
-  rule_id       text not null references rules(id),
-  fingerprint   char(64) not null,
-  severity      text not null,
-  confidence    text not null,
-  location      jsonb not null,
-  evidence_masked text,                        -- FR-11
-  vuln          jsonb,                         -- cvss4, epss, kev
-  explanation   jsonb,
-  status        text not null default 'open',
+  id              text primary key,                    -- fnd_…
+  scan_id         text not null references scans(id) on delete cascade,
+  rule_id         text not null references rules(id),
+  fingerprint     text not null check (length(fingerprint) = 64),
+  severity        text not null check (severity in ('critical','high','medium','low','info')),
+  confidence      text not null check (confidence in ('confirmed','firm','tentative')),
+  location        text not null check (json_valid(location)),
+  evidence_masked text,                                -- FR-11
+  vuln            text check (vuln is null or json_valid(vuln)),
+  remediation     text not null check (json_valid(remediation)),
+  explanation     text check (explanation is null or json_valid(explanation)),
   unique (scan_id, fingerprint)
 );
-create index on findings (fingerprint);
+create index findings_fingerprint on findings (fingerprint);
 
-create table finding_status_events (           -- FR-08; disimpan per proyek
-  id            bigserial primary key,
-  project_id    text not null references projects(id) on delete cascade,
-  fingerprint   char(64) not null,
-  rule_id       text not null,
-  status        text not null check (status in ('open','not_an_issue','accepted_risk')),
-  reason        text not null,
-  user_id       text references users(id) on delete set null,
-  created_at    timestamptz not null default now()
+-- FR-08: status triase per target+fingerprint, bertahan antar-scan
+create table finding_triage (
+  target_id    text not null references targets(id) on delete cascade,
+  fingerprint  text not null,
+  rule_id      text not null,
+  status       text not null check (status in ('not_an_issue','accepted_risk')),
+  reason       text not null check (length(reason) between 5 and 1000),
+  updated_at   text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  primary key (target_id, fingerprint)
 );
+
+create table settings (                                -- kunci-nilai sederhana
+  key          text primary key,                       -- retention_days, locale, llm_enabled, …
+  value        text not null
+);
+
+create table audit_log (                               -- NFR-06, append-only
+  id           integer primary key autoincrement,
+  at           text not null default (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  source       text not null check (source in ('ui','cli','mcp','system')),
+  action       text not null,                          -- scan.create, scan.consent, connection.used, data.purge …
+  target       text,
+  detail       text check (detail is null or json_valid(detail))
+);
+create trigger audit_log_no_update before update on audit_log
+  begin select raise(abort, 'audit_log is append-only'); end;
+create trigger audit_log_no_delete before delete on audit_log
+  when old.at > strftime('%Y-%m-%dT%H:%M:%fZ','now','-365 days')
+  begin select raise(abort, 'audit_log is append-only'); end;
 ```
 
-Status "bukan masalah" disimpan per **proyek + fingerprint**, bukan per scan, supaya penanda itu tetap berlaku saat scan diulang.
+### Status temuan
+Status temuan dihitung saat dibaca, tidak disimpan di tabel `findings`:
+- `not_an_issue` / `accepted_risk`: kalau ada baris di `finding_triage` dengan pasangan `target_id` + `fingerprint` yang sama;
+- `fixed`: kalau fingerprint ada di scan sebelumnya pada target yang sama, tetapi tidak muncul lagi di scan terbaru;
+- `open`: kondisi selain dua di atas.
 
-### Bisnis dan audit
-```sql
-create table subscriptions (
-  id            text primary key,
-  user_id       text unique not null references users(id),
-  plan          text not null,
-  status        text not null check (status in ('active','past_due','canceled')),
-  current_period_end timestamptz not null
-);
-
-create table payments (                        -- ADR-0010
-  id            text primary key,
-  subscription_id text references subscriptions(id),
-  doku_invoice  text unique not null,          -- kunci idempotensi
-  amount_idr    bigint not null,
-  status        text not null,
-  raw_event_hash bytea not null,
-  created_at    timestamptz not null default now()
-);
-
-create table audit_log (                       -- NFR-06, append-only
-  id            bigserial primary key,
-  at            timestamptz not null default now(),
-  actor_user_id text,
-  actor_type    text not null check (actor_type in ('user','system','worker')),
-  action        text not null,                 -- scan.create, integration.token_used, …
-  target        text,
-  scope         jsonb,
-  ip_hash       bytea
-);
-revoke update, delete on audit_log from app_role;
-```
+Dengan cara ini, satu tabel bisa melayani FR-08 dan pemindaian ulang.
 
 ## 4. Retensi
 | Data | Masa simpan | Mekanisme |
 | :--- | :--- | :--- |
-| `scans`, `findings`, `scan_tool_runs`, `guest_scans` | **90 hari** sejak dibuat | Job harian `delete from scans where expires_at < now()`, dengan cascade |
-| Berkas PDF/SARIF di object storage | 90 hari | Aturan lifecycle bucket, ditambah penghapusan saat baris scan dihapus |
-| `finding_status_events` | Selama proyek ada | Dihapus bersama proyek |
-| `integrations` | Sampai dicabut | Dicabut: ciphertext dihapus dan token di-*revoke* di Supabase |
-| `magic_link_tokens`, `sessions` kedaluwarsa | 7 hari setelah kedaluwarsa | Job harian |
-| `users` (dihapus) | 30 hari setelah `deleted_at` | Hard delete beserta seluruh data terkait |
-| `audit_log` | 1 tahun (usulan, perlu keputusan) | Partisi bulanan, hapus partisi lama |
-| `payments` | Sesuai kewajiban pajak (belum dicek) | Tidak ikut job 90 hari |
+| `scans`, `findings`, `scan_tool_runs`, berkas laporan | Default **90 hari**, diatur lewat `settings.retention_days` | Dibersihkan saat aplikasi dinyalakan dan setiap 24 jam selama berjalan. Hapus `scans` dengan `expires_at < now`, lalu hapus berkas di `report_path`. |
+| `targets`, `finding_triage` | Sampai dihapus pengguna | Tombol "Hapus target" |
+| `connections` + kredensial di keychain | Sampai dihapus pengguna | Hapus referensi dan entri keychain |
+| `audit_log` | 365 hari | Dibersihkan bersama job retensi. Trigger hanya mengizinkan penghapusan baris berumur lebih dari 365 hari. |
+| Semua data | — | "Hapus semua data" di Pengaturan, atau `vibeguard purge`, menghapus `~/.vibeguard/` |
 
-Hal terbuka: masa simpan `audit_log` dan `payments` perlu dikonfirmasi ke aturan pajak dan UU PDP.
+## 5. Dihapus dari v1
+Tabel berikut dihapus: `users`, `auth_identities`, `magic_link_tokens`, `sessions`, `api_tokens`, `guest_scans`, `subscriptions`, `payments`, dan `verifications`. Tabel `projects` diganti `targets`, `integrations` diganti `connections`, dan `finding_status_events` diganti `finding_triage`. Kolom `requester_ip_hash` juga dihapus.
+
+## 6. Catatan untuk Software Engineering
+- Migrasi Postgres Fase 1 perlu ditulis ulang untuk SQLite. Batasan `status`/`confidence`/`variable` yang diminta di Fase 1 sudah dimasukkan di sini.
+- Masa simpan `audit_log` 365 hari adalah usulan SA. Di v1, keputusan ini masih terbuka.

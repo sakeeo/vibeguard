@@ -1,5 +1,5 @@
 # ADR-0011: Integrasi Supabase lewat OAuth Management API
-- **Status:** Diterima
+- **Status:** Digantikan oleh ADR-0015 (1 Desember 2026, pivot ke alat pribadi open source)
 - **Tanggal:** 30 November 2026
 
 ## Keputusan

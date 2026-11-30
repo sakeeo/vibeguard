@@ -8,6 +8,39 @@
 
 Keputusan berstatus **Usulan** di ADR belum disetujui pemilik produk.
 
+
+> ## ⚠️ Perubahan v2 (1 Desember 2026): alat pribadi local-first
+> Bagian ini **mengalahkan** isi v1 di bawahnya. Keputusannya ada di ADR-0012 sampai ADR-0016.
+>
+> | Aspek | v1 (SaaS) | **v2 (berlaku)** |
+> | :--- | :--- | :--- |
+> | Bentuk | Web publik + worker yang di-host | **Web app lokal** (`vibeguard ui`, `127.0.0.1`) + CLI + MCP stdio |
+> | Pengguna | Banyak akun dan paket | **Satu pengguna**, tanpa login, admin, atau tier |
+> | Penyimpanan | Postgres + pg-boss + S3 | **SQLite** + runner di dalam proses + folder `~/.vibeguard/` |
+> | Kredensial | KMS, OAuth Supabase | Keychain OS / file terenkripsi, PAT atau role baca Supabase |
+> | LLM | DeepSeek wajib | Opsional, key milik pengguna (ADR-0016, usulan) |
+> | Hosting / DOKU / Resend / OAuth Google-GitHub | Ada | **Dihapus** |
+> | Anti-SSRF, sandbox, mode pasif, rate limit | Ada | **Tetap wajib**. Alat ini bisa dipakai siapa saja. |
+>
+> **Container v2:**
+> ```mermaid
+> flowchart LR
+>   B[Browser pengguna] -->|127.0.0.1 + token lokal + cek Origin/Host| W[Next.js: dashboard + API lokal]
+>   C[CLI] --> CORE
+>   M[Agen AI] -->|stdio| MCP[MCP lokal] --> CORE
+>   W --> CORE[core: runner scan, aturan, skor]
+>   CORE --> DB[(SQLite)]
+>   CORE --> FS[(~/.vibeguard/reports)]
+>   CORE --> KC[Keychain / file kredensial terenkripsi]
+>   CORE -->|proses anak, timeout| TOOLS[Gitleaks · Nuclei · Trivy · OSV · retire.js · splinter · Opengrep]
+>   CORE -->|GET pasif, anti-SSRF, 1 req/detik| T[Aplikasi target]
+>   CORE -. opsional .-> LLM[LLM milik pengguna]
+> ```
+>
+> **Komponen yang tidak berlaku lagi di §2–§10 v1:** CDN/WAF, egress proxy terkelola, object storage, KMS, antrian Postgres, payment gateway, layanan email, dan tabel keputusan hosting.
+>
+> **Pengganti egress proxy:** validasi anti-SSRF di kode (resolve, pin IP, cek ulang setiap redirect) tetap wajib. Docker sandbox menjadi opsi (`--sandbox docker`).
+
 ---
 
 ## 1. Tujuan arsitektur

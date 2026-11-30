@@ -1,5 +1,5 @@
 # ADR-0010: Pembayaran DOKU dan email Resend
-- **Status:** Diterima
+- **Status:** Digantikan oleh ADR-0012 (1 Desember 2026, pivot ke alat pribadi open source)
 - **Tanggal:** 30 November 2026
 
 ## Pembayaran: DOKU
