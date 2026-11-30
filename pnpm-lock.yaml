@@ -35,7 +35,26 @@ importers:
 
   apps/web: {}
 
-  apps/worker: {}
+  apps/worker:
+    dependencies:
+      '@vibeguard/collector':
+        specifier: workspace:*
+        version: link:../../packages/collector
+      '@vibeguard/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@vibeguard/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@vibeguard/net':
+        specifier: workspace:*
+        version: link:../../packages/net
+      '@vibeguard/queue':
+        specifier: workspace:*
+        version: link:../../packages/queue
+      '@vibeguard/scanner':
+        specifier: workspace:*
+        version: link:../../packages/scanner
 
   packages/cli: {}
 

@@ -79,6 +79,7 @@ export async function collectPage(url: string, opts: CollectOptions): Promise<Co
   const scripts: CollectedPage["scripts"] = [];
   const blocked: CollectedPage["blocked"] = [];
   let main: Awaited<ReturnType<SafeFetcher["fetch"]>> | undefined;
+  let mainError: unknown;
   let requests = 0;
   let truncated = false;
 
@@ -113,13 +114,19 @@ export async function collectPage(url: string, opts: CollectOptions): Promise<Co
         const headers = Object.fromEntries(Object.entries(res.headers).filter(([k]) => !DROP_HEADERS.has(k)));
         await route.fulfill({ status: res.status, headers, body: res.body ?? Buffer.alloc(0) });
       } catch (err) {
+        if (isMainDoc) mainError = err;
         await block(route, err instanceof TargetRejectedError ? "policy" : "error");
       }
     });
 
     const page = await context.newPage();
     page.setDefaultTimeout(timeoutMs);
-    await page.goto(target, { waitUntil: "load", timeout: timeoutMs });
+    try {
+      await page.goto(target, { waitUntil: "load", timeout: timeoutMs });
+    } catch (err) {
+      // Galat dokumen utama dari safe fetcher lebih informatif daripada galat navigasi browser.
+      throw mainError ?? err;
+    }
     await page.waitForLoadState("networkidle", { timeout: Math.min(5_000, timeoutMs) }).catch(() => undefined);
 
     if (!main) throw new Error("dokumen utama gagal diambil");
