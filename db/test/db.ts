@@ -10,7 +10,7 @@ const ADMIN_URL = process.env["DATABASE_URL"] ?? "postgres://vibeguard:vibeguard
 const MIGRATIONS = fileURLToPath(new URL("../migrations", import.meta.url));
 const DEV_ROLES = fileURLToPath(new URL("../dev-roles.sql", import.meta.url));
 
-function urlFor(db: string, user?: { name: string; password: string }): string {
+export function urlFor(db: string, user?: { name: string; password: string }): string {
   const u = new URL(ADMIN_URL);
   u.pathname = `/${db}`;
   if (user) {
