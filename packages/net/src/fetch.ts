@@ -29,11 +29,15 @@ export interface SafeResponse {
   status: number;
   headers: Record<string, string>;
   body?: Buffer | undefined;
+  /** Header Set-Cookie mentah (bisa lebih dari satu). Pemakai wajib membuang nilainya. */
+  setCookies: string[];
   truncated: boolean;
   redirects: string[];
 }
 
 export interface SafeFetcher {
+  /** Validasi URL dengan kebijakan yang sama dengan fetch (melempar TargetRejectedError). */
+  validate(url: string): URL;
   fetch(url: string, init?: { method?: SafeMethod; headers?: Record<string, string> }): Promise<SafeResponse>;
   close(): Promise<void>;
 }
@@ -94,6 +98,8 @@ export function createSafeFetcher(opts: SafeFetcherOptions = {}): SafeFetcher {
       headers: { ...headers, "user-agent": opts.userAgent ?? DEFAULT_USER_AGENT, "accept-encoding": "identity" },
     });
     const outHeaders: Record<string, string> = {};
+    const rawCookies = res.headers["set-cookie"];
+    const setCookies = rawCookies === undefined ? [] : Array.isArray(rawCookies) ? rawCookies : [rawCookies];
     for (const [k, v] of Object.entries(res.headers)) {
       if (v !== undefined) outHeaders[k.toLowerCase()] = Array.isArray(v) ? v.join(", ") : String(v);
     }
@@ -118,10 +124,11 @@ export function createSafeFetcher(opts: SafeFetcherOptions = {}): SafeFetcher {
       }
       body = Buffer.concat(chunks, size);
     }
-    return { status: res.statusCode, headers: outHeaders, body, truncated };
+    return { status: res.statusCode, headers: outHeaders, body, setCookies, truncated };
   }
 
   return {
+    validate,
     async fetch(raw, init = {}) {
       const method = init.method ?? "GET";
       if (method !== "GET" && method !== "HEAD") throw new TypeError("mode pasif hanya mengizinkan GET/HEAD");

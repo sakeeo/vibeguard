@@ -21,7 +21,7 @@ beforeAll(async () => {
     if (u.startsWith("/loop")) return void res.writeHead(302, { location: `/loop${u.length}` }).end();
     if (u === "/big") return void res.end(Buffer.alloc(2_000_000, 97));
     if (u === "/slow") return void setTimeout(() => res.end("late"), 3_000);
-    res.writeHead(200, { "content-type": "text/plain", "x-test": "1" }).end(`ok ${req.method}`);
+    res.writeHead(200, { "content-type": "text/plain", "x-test": "1", "set-cookie": ["a=1; HttpOnly", "b=2"] }).end(`ok ${req.method}`);
   });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   port = (server.address() as AddressInfo).port;
@@ -48,8 +48,14 @@ describe("safeFetch", () => {
     const res = await fetcher().fetch(url("/"));
     expect(res.status).toBe(200);
     expect(res.headers["x-test"]).toBe("1");
+    expect(res.setCookies).toEqual(["a=1; HttpOnly", "b=2"]);
     expect(res.body?.toString()).toBe("ok GET");
     expect(String(seen.at(-1)?.headers["user-agent"])).toMatch(/^VibeGuard\/1\.0 \(\+https:\/\//);
+  });
+
+  it("validate memakai kebijakan yang sama", () => {
+    expect(() => fetcher().validate("http://127.0.0.1/")).toThrow(/ditolak/);
+    expect(fetcher().validate(url("/x")).pathname).toBe("/x");
   });
 
   it("HEAD tanpa body", async () => {
