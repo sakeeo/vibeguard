@@ -1,0 +1,39 @@
+{
+  "description": "SPA membalas index.html untuk semua path — bukan temuan.",
+  "page": {
+    "url": "https://app.example.com/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><head><title>App</title></head><body><div id=root></div></body></html>",
+    "scripts": [
+      {
+        "url": "https://app.example.com/assets/index.js",
+        "content": "console.log(\"app\");\n//# sourceMappingURL=index.js.map"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {
+    "re:^GET https://app\\.example\\.com/": {
+      "status": 200,
+      "headers": {
+        "content-type": "text/html"
+      },
+      "body": "<!doctype html><html><body><div id=root></div></body></html>"
+    }
+  },
+  "expect": {
+    "present": [],
+    "absent": [
+      "VG-SEC-003",
+      "VG-HDR-003",
+      "VG-ERR-001"
+    ]
+  }
+}

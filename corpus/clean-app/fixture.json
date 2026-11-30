@@ -1,0 +1,46 @@
+{
+  "description": "Aplikasi bersih: header lengkap, tanpa secret, tanpa backend terbuka.",
+  "page": {
+    "url": "https://app.example.com/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><head><title>App</title></head><body><div id=root></div></body></html>",
+    "scripts": [
+      {
+        "url": "https://app.example.com/assets/index.js",
+        "content": "const msg=\"Halo\";document.getElementById(\"root\").textContent=msg;"
+      },
+      {
+        "url": null,
+        "content": "window.__CONFIG__={theme:\"light\"};"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {},
+  "expect": {
+    "present": [],
+    "absent": [
+      "VG-SUPA-001",
+      "VG-SUPA-005",
+      "VG-FB-001",
+      "VG-FB-002",
+      "VG-SEC-001",
+      "VG-SEC-003",
+      "VG-HDR-001",
+      "VG-HDR-002",
+      "VG-HDR-003",
+      "VG-HDR-004",
+      "VG-DEP-001",
+      "VG-AI-002",
+      "VG-AI-003",
+      "VG-ERR-001"
+    ]
+  }
+}

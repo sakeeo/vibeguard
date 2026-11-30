@@ -1,0 +1,48 @@
+{
+  "description": "Tabel profiles tanpa RLS: anon bisa membaca 3 baris.",
+  "page": {
+    "url": "https://app.example.com/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><head><title>App</title></head><body><div id=root></div></body></html>",
+    "scripts": [
+      {
+        "url": "https://app.example.com/assets/index.js",
+        "content": "import {createClient} from \"@supabase/supabase-js\";const s=createClient(\"https://abcdefghijklmnopqrst.supabase.co\",\"{{ANON_JWT:abcdefghijklmnopqrst}}\");const p=await s.from(\"profiles\").select(\"*\");const t=await s.from(\"todos\").select(\"*\");"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {
+    "HEAD https://abcdefghijklmnopqrst.supabase.co/rest/v1/profiles?select=*": {
+      "status": 206,
+      "headers": {
+        "content-range": "0-0/3"
+      }
+    },
+    "HEAD https://abcdefghijklmnopqrst.supabase.co/rest/v1/todos?select=*": {
+      "status": 200,
+      "headers": {
+        "content-range": "*/0"
+      }
+    }
+  },
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-SUPA-001",
+        "severity": "critical"
+      }
+    ],
+    "absent": [
+      "VG-SUPA-005",
+      "VG-SEC-001"
+    ]
+  }
+}

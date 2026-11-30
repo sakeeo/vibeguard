@@ -1,0 +1,37 @@
+{
+  "description": "RLS aktif: anon melihat 0 baris.",
+  "page": {
+    "url": "https://app.example.com/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><head><title>App</title></head><body><div id=root></div></body></html>",
+    "scripts": [
+      {
+        "url": "https://app.example.com/assets/index.js",
+        "content": "import {createClient} from \"@supabase/supabase-js\";const s=createClient(\"https://abcdefghijklmnopqrst.supabase.co\",\"{{ANON_JWT:abcdefghijklmnopqrst}}\");await s.from(\"profiles\").select(\"*\");"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {
+    "HEAD https://abcdefghijklmnopqrst.supabase.co/rest/v1/profiles?select=*": {
+      "status": 200,
+      "headers": {
+        "content-range": "*/0"
+      }
+    }
+  },
+  "expect": {
+    "present": [],
+    "absent": [
+      "VG-SUPA-001",
+      "VG-SUPA-005"
+    ]
+  }
+}

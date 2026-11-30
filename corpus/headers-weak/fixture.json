@@ -1,0 +1,48 @@
+{
+  "description": "Tanpa header keamanan, cookie sesi tanpa HttpOnly, CORS memantulkan origin.",
+  "page": {
+    "url": "https://app.example.com/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html"
+    },
+    "html": "<!doctype html><html><head><title>App</title></head><body><div id=root></div></body></html>",
+    "scripts": [
+      {
+        "url": "https://app.example.com/assets/index.js",
+        "content": "fetch(\"/api/me\",{credentials:\"include\"});"
+      }
+    ],
+    "setCookies": [
+      "sb-access-token=abc; Path=/; Secure",
+      "theme=dark; Path=/"
+    ]
+  },
+  "network": {
+    "GET https://app.example.com/api/me": {
+      "status": 200,
+      "headers": {
+        "access-control-allow-origin": "https://vibeguard-probe.invalid",
+        "access-control-allow-credentials": "true"
+      },
+      "body": "{}"
+    }
+  },
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-HDR-001",
+        "severity": "low"
+      },
+      {
+        "ruleId": "VG-HDR-004",
+        "severity": "medium"
+      },
+      {
+        "ruleId": "VG-HDR-002",
+        "severity": "high"
+      }
+    ],
+    "absent": []
+  }
+}

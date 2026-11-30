@@ -16,6 +16,7 @@
     "@vibeguard/queue": "workspace:*",
     "@vibeguard/net": "workspace:*",
     "@vibeguard/collector": "workspace:*",
-    "@vibeguard/scanner": "workspace:*"
+    "@vibeguard/scanner": "workspace:*",
+    "@vibeguard/rules": "workspace:*"
   }
 }

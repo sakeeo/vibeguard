@@ -1,0 +1,31 @@
+{
+  "description": "jQuery 1.12.4 punya celah yang diketahui.",
+  "page": {
+    "url": "https://app.example.com/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><head><title>App</title></head><body><div id=root></div></body></html>",
+    "scripts": [
+      {
+        "url": "https://app.example.com/js/jquery-1.12.4.min.js",
+        "content": "/*! jQuery v1.12.4 | (c) jQuery Foundation | jquery.org/license */\n!function(a,b){}"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {},
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-DEP-001"
+      }
+    ],
+    "absent": []
+  }
+}

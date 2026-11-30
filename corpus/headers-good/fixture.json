@@ -1,0 +1,49 @@
+{
+  "description": "Header lengkap, cookie aman, CORS ketat.",
+  "page": {
+    "url": "https://app.example.com/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><head><title>App</title></head><body><div id=root></div></body></html>",
+    "scripts": [
+      {
+        "url": "https://app.example.com/assets/index.js",
+        "content": "fetch(\"/api/me\");"
+      }
+    ],
+    "setCookies": [
+      "sb-access-token=abc; Path=/; Secure; HttpOnly; SameSite=Lax",
+      "_ga=GA1; Path=/"
+    ]
+  },
+  "network": {
+    "GET https://app.example.com/api/me": {
+      "status": 200,
+      "headers": {
+        "access-control-allow-origin": "https://app.example.com"
+      },
+      "body": "{}"
+    },
+    "GET https://app.example.com/": {
+      "status": 200,
+      "headers": {
+        "access-control-allow-origin": "*"
+      },
+      "body": "<html></html>"
+    }
+  },
+  "expect": {
+    "present": [],
+    "absent": [
+      "VG-HDR-001",
+      "VG-HDR-002",
+      "VG-HDR-004"
+    ]
+  }
+}

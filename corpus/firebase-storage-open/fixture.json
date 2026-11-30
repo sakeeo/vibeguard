@@ -1,0 +1,43 @@
+{
+  "description": "Storage bisa didaftar tanpa login.",
+  "page": {
+    "url": "https://app.example.com/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><head><title>App</title></head><body><div id=root></div></body></html>",
+    "scripts": [
+      {
+        "url": "https://app.example.com/static/js/main.js",
+        "content": "const firebaseConfig={apiKey:\"AIzaSyD-contoh-kunci-publik-123456789\",authDomain:\"tokoku-demo.firebaseapp.com\",databaseURL:\"https://tokoku-demo-default-rtdb.firebaseio.com\",projectId:\"tokoku-demo\",storageBucket:\"tokoku-demo.appspot.com\"};"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {
+    "GET https://tokoku-demo-default-rtdb.firebaseio.com/.json?shallow=true": {
+      "status": 200,
+      "body": "null"
+    },
+    "GET https://firebasestorage.googleapis.com/v0/b/tokoku-demo.appspot.com/o?maxResults=1": {
+      "status": 200,
+      "body": "{\"items\":[{\"name\":\"invoices/1.pdf\"}]}"
+    }
+  },
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-FB-002",
+        "severity": "high"
+      }
+    ],
+    "absent": [
+      "VG-FB-001"
+    ]
+  }
+}

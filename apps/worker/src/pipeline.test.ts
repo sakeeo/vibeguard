@@ -8,6 +8,7 @@ import { validateScanResult } from "@vibeguard/core";
 import { openDb, type Db } from "@vibeguard/db";
 import { createSafeFetcher, DomainRateLimiter } from "@vibeguard/net";
 import { createQueue, type Queue } from "@vibeguard/queue";
+import { webRules } from "@vibeguard/rules";
 import type { RawFinding } from "@vibeguard/scanner";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createScan, getScanResult, markFinding } from "./scans.js";
@@ -61,7 +62,7 @@ const fetcher = (resolveTo = "127.0.0.1") =>
 /** Aturan uji: cari pola secret Stripe di skrip. Aturan sungguhan datang di Fase 3. */
 const secretRule: WebRule = {
   id: "VG-SEC-001",
-  run(page: CollectedPage): RawFinding[] {
+  async run({ page }: { page: CollectedPage }): Promise<RawFinding[]> {
     return page.scripts.flatMap((s) => {
       const m = /sk_live_[0-9A-Za-z]{24,}/.exec(s.content);
       return m
@@ -80,7 +81,7 @@ const secretRule: WebRule = {
     });
   },
 };
-const brokenRule: WebRule = { id: "VG-HDR-001", run: () => { throw new Error("bug aturan"); } };
+const brokenRule: WebRule = { id: "VG-HDR-001", run: async () => { throw new Error("bug aturan"); } };
 
 const waitStatus = async (scanId: string, ms = 60_000) => {
   const start = Date.now();
@@ -112,6 +113,18 @@ describe("pipeline scan pasif end-to-end", () => {
       "scan.create",
       "scan.complete",
     ]);
+  });
+
+  it("aturan web asli lewat Chromium: secret + header hilang terdeteksi, secret tersamar", async () => {
+    const f = fetcher();
+    stopWorker = startWorker({ db, queue, browser, fetcher: f, rules: webRules() }).stop;
+    const scanId = await createScan(db, queue, { url: `http://app.example:${port}/`, consent: true, validate: f.validate });
+    expect(await waitStatus(scanId)).toBe("completed");
+    const r = getScanResult(db, scanId);
+    const ids = r.findings.map((x) => x.ruleId).sort();
+    expect(ids).toEqual(["VG-HDR-001", "VG-SEC-001"]);
+    expect(r.findings.find((x) => x.ruleId === "VG-SEC-001")?.evidence).toBe("sk_l…1234");
+    expect(r.score?.grade).toBe("D");
   });
 
   it("tanda 'bukan masalah' berlaku pada scan ulang dan tidak dihitung ke skor", async () => {

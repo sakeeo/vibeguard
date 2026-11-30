@@ -1,0 +1,48 @@
+{
+  "description": "Source map berisi kode asli; halaman 404 membocorkan stack trace Node.",
+  "page": {
+    "url": "https://app.example.com/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><head><title>App</title></head><body><div id=root></div></body></html>",
+    "scripts": [
+      {
+        "url": "https://app.example.com/assets/index-3f2a.js",
+        "content": "console.log(1);\n//# sourceMappingURL=index-3f2a.js.map"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {
+    "GET https://app.example.com/assets/index-3f2a.js.map": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"version\":3,\"sources\":[\"src/App.tsx\"],\"sourcesContent\":[\"export default function App(){}\"],\"mappings\":\"AAAA\"}"
+    },
+    "re:^GET https://app\\.example\\.com/vibeguard-404-": {
+      "status": 500,
+      "body": "Error: not found\n    at handler (/app/server/index.js:42:13)\n    at Layer.handle (/app/node_modules/express/lib/router/layer.js:95:5)"
+    }
+  },
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-HDR-003",
+        "severity": "medium"
+      },
+      {
+        "ruleId": "VG-ERR-001",
+        "severity": "medium"
+      }
+    ],
+    "absent": []
+  }
+}

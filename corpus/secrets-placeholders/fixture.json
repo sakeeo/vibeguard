@@ -1,0 +1,30 @@
+{
+  "description": "Placeholder dan key publik — bukan temuan.",
+  "page": {
+    "url": "https://app.example.com/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><head><title>App</title></head><body><div id=root></div></body></html>",
+    "scripts": [
+      {
+        "url": "https://app.example.com/assets/index.js",
+        "content": "const a=\"{{STRIPE_PLACEHOLDER}}\";const b=\"pk_live_51Habcdefghijklmnopqrstuvwxyz\";const c=\"Mid-client-AbCdEfGhIjKlMnOp\";const d=\"AIzaSyD-contoh-kunci-publik-123456789\";const e=\"sk-proj-your_api_key_here_your_api_key_here_xx\";"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {},
+  "expect": {
+    "present": [],
+    "absent": [
+      "VG-SEC-001",
+      "VG-AI-002"
+    ]
+  }
+}

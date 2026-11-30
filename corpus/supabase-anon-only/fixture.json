@@ -1,0 +1,32 @@
+{
+  "description": "Hanya anon key (memang publik), tanpa akses tabel.",
+  "page": {
+    "url": "https://app.example.com/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><head><title>App</title></head><body><div id=root></div></body></html>",
+    "scripts": [
+      {
+        "url": "https://app.example.com/assets/index.js",
+        "content": "import {createClient} from \"@supabase/supabase-js\";const s=createClient(\"https://abcdefghijklmnopqrst.supabase.co\",\"{{ANON_JWT:abcdefghijklmnopqrst}}\");"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {},
+  "expect": {
+    "present": [],
+    "absent": [
+      "VG-SUPA-001",
+      "VG-SUPA-005",
+      "VG-SEC-001",
+      "VG-AI-002"
+    ]
+  }
+}

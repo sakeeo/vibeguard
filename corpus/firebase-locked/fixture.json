@@ -1,0 +1,43 @@
+{
+  "description": "Rules mewajibkan login.",
+  "page": {
+    "url": "https://app.example.com/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><head><title>App</title></head><body><div id=root></div></body></html>",
+    "scripts": [
+      {
+        "url": "https://app.example.com/static/js/main.js",
+        "content": "const firebaseConfig={apiKey:\"AIzaSyD-contoh-kunci-publik-123456789\",authDomain:\"tokoku-demo.firebaseapp.com\",databaseURL:\"https://tokoku-demo-default-rtdb.firebaseio.com\",projectId:\"tokoku-demo\",storageBucket:\"tokoku-demo.appspot.com\"};const q=collection(db,\"orders\");"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {
+    "GET https://tokoku-demo-default-rtdb.firebaseio.com/.json?shallow=true": {
+      "status": 401,
+      "body": "{\"error\":\"Permission denied\"}"
+    },
+    "GET https://firestore.googleapis.com/v1/projects/tokoku-demo/databases/(default)/documents/orders?pageSize=1&mask.fieldPaths=__name__": {
+      "status": 403,
+      "body": "{}"
+    },
+    "GET https://firebasestorage.googleapis.com/v0/b/tokoku-demo.appspot.com/o?maxResults=1": {
+      "status": 403,
+      "body": "{}"
+    }
+  },
+  "expect": {
+    "present": [],
+    "absent": [
+      "VG-FB-001",
+      "VG-FB-002"
+    ]
+  }
+}

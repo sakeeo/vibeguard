@@ -1,0 +1,35 @@
+{
+  "description": "File .env bisa diunduh.",
+  "page": {
+    "url": "https://app.example.com/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><head><title>App</title></head><body><div id=root></div></body></html>",
+    "scripts": [],
+    "setCookies": []
+  },
+  "network": {
+    "GET https://app.example.com/.env": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": "DATABASE_URL=postgres://u:p@h/db\nSTRIPE_SECRET_KEY=nilai-rahasia\nNEXT_PUBLIC_SITE=x\n"
+    }
+  },
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-SEC-003",
+        "severity": "critical"
+      }
+    ],
+    "absent": []
+  }
+}

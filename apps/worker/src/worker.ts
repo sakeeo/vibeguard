@@ -3,15 +3,12 @@ import { computeScore } from "@vibeguard/core";
 import { purgeExpired, type Db } from "@vibeguard/db";
 import { TargetRejectedError, type SafeFetcher } from "@vibeguard/net";
 import type { Queue } from "@vibeguard/queue";
+import type { WebRule } from "@vibeguard/rules";
 import { runTools, type RawFinding, type ToolAdapter } from "@vibeguard/scanner";
 import { normalizeFindings, type MarkStatus } from "./normalize.js";
 import { saveFindings } from "./scans.js";
 
-/** Aturan web deterministik (NFR-01). Aturan sungguhan ditambahkan di Fase 3. */
-export interface WebRule {
-  id: string;
-  run(page: CollectedPage): RawFinding[];
-}
+export type { WebRule } from "@vibeguard/rules";
 
 export interface WorkerDeps {
   db: Db;
@@ -33,7 +30,7 @@ class NonRetryableScanError extends Error {
   }
 }
 
-function ruleEngine(rules: WebRule[]): ToolAdapter<CollectedPage> {
+function ruleEngine(rules: WebRule[], fetcher: SafeFetcher): ToolAdapter<CollectedPage> {
   return {
     name: "rule-engine",
     version: async () => "1.0",
@@ -43,7 +40,7 @@ function ruleEngine(rules: WebRule[]): ToolAdapter<CollectedPage> {
       let failed = 0;
       for (const rule of rules) {
         try {
-          out.push(...rule.run(page));
+          out.push(...(await rule.run({ page, fetch: (url, init) => fetcher.fetch(url, init) })));
         } catch {
           failed += 1; // satu aturan rusak tidak menghentikan aturan lain
         }
@@ -88,7 +85,7 @@ export async function processScan(scanId: string, deps: WorkerDeps, signal?: Abo
 
     // Aturan in-process; tangkap temuan parsial dari aturan yang berhasil.
     let partialRuleFindings: RawFinding[] = [];
-    const engine = ruleEngine(deps.rules);
+    const engine = ruleEngine(deps.rules, deps.fetcher);
     const wrapped: ToolAdapter<CollectedPage> = {
       ...engine,
       run: (p, s) =>

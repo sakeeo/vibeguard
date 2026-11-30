@@ -1,0 +1,36 @@
+{
+  "description": "Stripe, OpenAI, dan AWS key di bundle.",
+  "page": {
+    "url": "https://app.example.com/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><head><title>App</title></head><body><div id=root></div></body></html>",
+    "scripts": [
+      {
+        "url": "https://app.example.com/_next/static/chunks/pages/checkout.js",
+        "content": "const stripe=require(\"stripe\")(\"{{STRIPE_SECRET}}\");const ai=new OpenAI({apiKey:\"{{OPENAI_KEY}}\",dangerouslyAllowBrowser:true});const aws={accessKeyId:\"{{AWS_KEY}}\"};"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {},
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-SEC-001",
+        "severity": "critical"
+      },
+      {
+        "ruleId": "VG-AI-002",
+        "severity": "critical"
+      }
+    ],
+    "absent": []
+  }
+}

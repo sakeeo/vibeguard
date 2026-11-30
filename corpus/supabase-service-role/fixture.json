@@ -1,0 +1,34 @@
+{
+  "description": "Kunci service_role ikut terkirim ke browser.",
+  "page": {
+    "url": "https://app.example.com/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><head><title>App</title></head><body><div id=root></div></body></html>",
+    "scripts": [
+      {
+        "url": "https://app.example.com/assets/admin.js",
+        "content": "const admin=createClient(\"https://abcdefghijklmnopqrst.supabase.co\",\"{{SERVICE_ROLE_JWT:abcdefghijklmnopqrst}}\");"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {},
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-SUPA-005",
+        "severity": "critical"
+      }
+    ],
+    "absent": [
+      "VG-SEC-001"
+    ]
+  }
+}

@@ -52,6 +52,9 @@ importers:
       '@vibeguard/queue':
         specifier: workspace:*
         version: link:../../packages/queue
+      '@vibeguard/rules':
+        specifier: workspace:*
+        version: link:../../packages/rules
       '@vibeguard/scanner':
         specifier: workspace:*
         version: link:../../packages/scanner
@@ -101,6 +104,21 @@ importers:
       '@vibeguard/db':
         specifier: workspace:*
         version: link:../db
+
+  packages/rules:
+    dependencies:
+      '@vibeguard/collector':
+        specifier: workspace:*
+        version: link:../collector
+      '@vibeguard/core':
+        specifier: workspace:*
+        version: link:../core
+      '@vibeguard/net':
+        specifier: workspace:*
+        version: link:../net
+      '@vibeguard/scanner':
+        specifier: workspace:*
+        version: link:../scanner
 
   packages/scanner:
     dependencies:
