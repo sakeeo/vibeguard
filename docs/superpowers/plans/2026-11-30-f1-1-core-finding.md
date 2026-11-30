@@ -1,6 +1,6 @@
 # Rencana 1.1 — `core`: Skema Finding, ID, Penyamaran, Fingerprint
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** paket `@vibeguard/core` menyediakan skema `Finding`/`ScanResult` yang bisa divalidasi, tipe TypeScript, generator ID, fungsi penyamaran secret, dan fingerprint. Semua kanal memakai satu sumber ini.
 
@@ -9,6 +9,11 @@
 **Tech Stack:** TypeScript, Ajv 8 (`ajv/dist/2020` + `ajv-formats`), `json-schema-to-typescript`, `node:crypto`.
 
 **Spec:** [INTERFACE_CONTRACT](../../INTERFACE_CONTRACT.md) §1.1–1.3; [DATA_MODEL](../../DATA_MODEL.md) §1 butir 5; PRD FR-01, FR-11
+
+## Hasil eksekusi (1 Desember 2026)
+Selesai dan terverifikasi (`pnpm ci:local` lulus).
+- Skema `ScanResult` disusun sendiri dari contoh di INTERFACE_CONTRACT §1.2, karena kontrak hanya memuat contoh, bukan JSON Schema. Isinya perlu dicek oleh SA.
+- Tipe TS di-generate (`pnpm --filter @vibeguard/core gen:types`), dan hasilnya deterministik.
 
 ## Global Constraints
 - ID: prefiks + 20 karakter `[a-z0-9]` acak dari CSPRNG. Prefiks yang dipakai: `fnd_`, `scn_`, `prj_`, `usr_`.
@@ -34,16 +39,16 @@
 **Interfaces:**
 - Produces: `type Finding`, `type ScanResult`, `type Severity = "critical"|"high"|"medium"|"low"|"info"`, `validateFinding(x: unknown): { ok: true; value: Finding } | { ok: false; errors: string[] }`, `validateScanResult(...)` dengan bentuk yang sama.
 
-- [ ] **Step 1: Tes gagal:**
+- [x] **Step 1: Tes gagal:**
   - fixture valid → `ok: true`;
   - fixture + `extra: 1` → `ok: false` dan `errors[0]` memuat `extra`;
   - `owasp: []` → `ok: false`;
   - `ruleId: "VG-X-1"` → `ok: false`;
   - `id: "fnd_ABC"` → `ok: false`.
-- [ ] **Step 2:** jalankan tes, hasilnya FAIL.
-- [ ] **Step 3:** implementasi validator Ajv 2020 (`allErrors: true`, `strict: true`) dan skrip `pnpm --filter @vibeguard/core gen:types`.
-- [ ] **Step 4:** tes lulus. `gen:types` dijalankan dua kali tanpa menghasilkan diff (deterministik).
-- [ ] **Step 5: Commit** `feat(core): schema Finding/ScanResult + validator`.
+- [x] **Step 2:** jalankan tes, hasilnya FAIL.
+- [x] **Step 3:** implementasi validator Ajv 2020 (`allErrors: true`, `strict: true`) dan skrip `pnpm --filter @vibeguard/core gen:types`.
+- [x] **Step 4:** tes lulus. `gen:types` dijalankan dua kali tanpa menghasilkan diff (deterministik).
+- [x] **Step 5: Commit** `feat(core): schema Finding/ScanResult + validator`.
 
 ### Task 2: Generator ID
 
@@ -52,13 +57,13 @@
 **Interfaces:**
 - Produces: `newId(prefix: "fnd" | "scn" | "prj" | "usr" | "int" | "ver" | "tok"): string`.
 
-- [ ] **Step 1: Tes gagal:**
+- [x] **Step 1: Tes gagal:**
   - `newId("fnd")` cocok dengan `/^fnd_[a-z0-9]{20}$/`;
   - 10.000 panggilan menghasilkan 10.000 nilai unik.
-- [ ] **Step 2:** jalankan tes, hasilnya FAIL.
-- [ ] **Step 3:** implementasi dengan `crypto.randomBytes` dan *rejection sampling* ke alfabet 36 karakter (tanpa bias modulo).
-- [ ] **Step 4:** tes lulus.
-- [ ] **Step 5: Commit** `feat(core): generator ID`.
+- [x] **Step 2:** jalankan tes, hasilnya FAIL.
+- [x] **Step 3:** implementasi dengan `crypto.randomBytes` dan *rejection sampling* ke alfabet 36 karakter (tanpa bias modulo).
+- [x] **Step 4:** tes lulus.
+- [x] **Step 5: Commit** `feat(core): generator ID`.
 
 ### Task 3: Penyamaran secret
 
@@ -67,16 +72,16 @@
 **Interfaces:**
 - Produces: `maskSecret(value: string): string`.
 
-- [ ] **Step 1: Tes gagal:**
+- [x] **Step 1: Tes gagal:**
   - `maskSecret("sk_live_abcdefghijkl1234")` → `"sk_l…1234"`; <!-- gitleaks:allow (data uji dummy) -->
   - 12 karakter `"abcdefghijkl"` → `"abcd…ijkl"`;
   - 11 karakter → `"****"`;
   - `""` → `"****"`;
   - `"🔑🔑🔑🔑abcdefgh🔑🔑🔑🔑"` → `"🔑🔑🔑🔑…🔑🔑🔑🔑"`.
-- [ ] **Step 2:** jalankan tes, hasilnya FAIL.
-- [ ] **Step 3:** implementasi berbasis `Array.from(value)`.
-- [ ] **Step 4:** tes lulus.
-- [ ] **Step 5: Commit** `feat(core): maskSecret (FR-11)`.
+- [x] **Step 2:** jalankan tes, hasilnya FAIL.
+- [x] **Step 3:** implementasi berbasis `Array.from(value)`.
+- [x] **Step 4:** tes lulus.
+- [x] **Step 5: Commit** `feat(core): maskSecret (FR-11)`.
 
 ### Task 4: Normalisasi lokasi + fingerprint
 
@@ -86,7 +91,7 @@
 - Consumes: `Finding["location"]` (Task 1).
 - Produces: `normalizeLocation(loc: Finding["location"]): string` dan `fingerprint(ruleId: string, loc: Finding["location"], maskedEvidence?: string): string`.
 
-- [ ] **Step 1: Tes gagal:**
+- [x] **Step 1: Tes gagal:**
   - `https://App.Example.com/a/?x=1#y` dan `https://app.example.com/a` → normalisasinya sama, yaitu `https://app.example.com/a`;
   - `{file:"src\\a.ts", line: 3}` dan `{file:"./src/a.ts", line: 99}` → sama (`src/a.ts`);
   - `dbObject: "public.Profiles"` dipertahankan apa adanya, karena nama tabel Postgres yang diberi tanda kutip peka huruf besar-kecil;
@@ -94,7 +99,7 @@
   - `fingerprint` menghasilkan 64 karakter hex;
   - ruleId yang berbeda menghasilkan fingerprint berbeda;
   - nilai evidence `undefined` sama dengan `""`.
-- [ ] **Step 2:** jalankan tes, hasilnya FAIL.
-- [ ] **Step 3:** implementasi. Urutan kunci normalisasi tetap: `url`, `file`, `dbObject`, `component`, digabung dengan `"|"`. `line` dan `column` diabaikan. Evidence dinormalisasi dengan `trim` dan spasi beruntun diganti satu spasi.
-- [ ] **Step 4:** tes lulus.
-- [ ] **Step 5: Commit** `feat(core): fingerprint stabil`.
+- [x] **Step 2:** jalankan tes, hasilnya FAIL.
+- [x] **Step 3:** implementasi. Urutan kunci normalisasi tetap: `url`, `file`, `dbObject`, `component`, digabung dengan `"|"`. `line` dan `column` diabaikan. Evidence dinormalisasi dengan `trim` dan spasi beruntun diganti satu spasi.
+- [x] **Step 4:** tes lulus.
+- [x] **Step 5: Commit** `feat(core): fingerprint stabil`.

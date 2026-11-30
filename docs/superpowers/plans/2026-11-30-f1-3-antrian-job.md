@@ -1,6 +1,6 @@
 # Rencana 1.3 — Antrian Job
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** web bisa memasukkan job scan ke antrian, dan worker mengambilnya dengan retry terbatas, timeout per job, dan dead-letter.
 
@@ -9,6 +9,13 @@
 **Tech Stack:** pg-boss (versi terbaru yang mendukung opsi `deadLetter`; cek dokumentasinya dengan context7 sebelum mulai), Vitest.
 
 **Spec:** [ADR-0002](../../adr/0002-antrian-postgres.md); BACKLOG E1-5; SAD §5.1
+
+## Hasil eksekusi (1 Desember 2026)
+Selesai dan terverifikasi (`pnpm ci:local` lulus).
+- Memakai pg-boss 12.40 dengan opsi `deadLetter`. API-nya sudah dicek ke dokumentasi resmi.
+- Tes "job menggantung" memakai `concurrency: 2`, karena dengan satu slot, worker yang menggantung memang tidak bisa mengambil percobaan ulang. Di produksi, kasus ini terjadi saat proses worker mati, lalu worker lain mengambil alih.
+- Skema `pgboss` dibuat oleh koneksi yang menjalankan `createQueue`. Di produksi, migrasi pg-boss sebaiknya dijalankan oleh role pemilik, lalu `app_role` diberi hak ke skema `pgboss`. Ini **belum** dikerjakan dan masuk Fase 2 (pipeline worker).
+- Mengubah `scans.status='failed'` dari dead-letter dikerjakan di worker (Fase 2.5), memakai hook `onDeadLetter` yang sudah tersedia.
 
 ## Global Constraints
 - Nama antrian: `scan.passive` dan dead-letter `scan.passive.dlq`.
@@ -37,14 +44,14 @@
   - `Queue.workScans(handler: (p: { scanId: string }) => Promise<void>, opts?: { concurrency?: number }): Promise<void>`;
   - `Queue.stop(): Promise<void>`.
 
-- [ ] **Step 1: Tes gagal:**
+- [x] **Step 1: Tes gagal:**
   - `enqueueScan({scanId:"scn_x"})` → handler menerima `{scanId:"scn_x"}`;
   - `enqueueScan({scanId:"scn_x", url:"https://a"})` → melempar `TypeError`;
   - DB yang tidak bisa dijangkau → `createQueue` gagal dalam waktu ≤ 31 detik dengan pesan yang memuat `Postgres tidak bisa dijangkau`.
-- [ ] **Step 2:** jalankan tes, hasilnya FAIL.
-- [ ] **Step 3:** implementasi di atas pg-boss dengan konstanta dari Global Constraints.
-- [ ] **Step 4:** tes lulus.
-- [ ] **Step 5: Commit** `feat(queue): enqueue/work scan via pg-boss`.
+- [x] **Step 2:** jalankan tes, hasilnya FAIL.
+- [x] **Step 3:** implementasi di atas pg-boss dengan konstanta dari Global Constraints.
+- [x] **Step 4:** tes lulus.
+- [x] **Step 5: Commit** `feat(queue): enqueue/work scan via pg-boss`.
 
 ### Task 2: Retry, timeout, dead-letter, eksklusivitas
 
@@ -53,11 +60,11 @@
 **Interfaces:**
 - Produces: `Queue.onDeadLetter(handler: (p: { scanId: string }) => Promise<void>)`. Worker memakainya untuk mengisi `scans.status='failed'`.
 
-- [ ] **Step 1: Tes gagal** (dengan `expireInSeconds` dan backoff diperkecil lewat opsi khusus tes):
+- [x] **Step 1: Tes gagal** (dengan `expireInSeconds` dan backoff diperkecil lewat opsi khusus tes):
   - handler yang selalu melempar error dipanggil tepat 4×, lalu `onDeadLetter` dipanggil 1×;
   - handler yang menggantung (tidak pernah selesai) → job dicoba ulang setelah kedaluwarsa;
   - 2 instance `workScans` dengan 20 job → setiap `scanId` diproses tepat 1×.
-- [ ] **Step 2:** jalankan tes, hasilnya FAIL.
-- [ ] **Step 3:** implementasi.
-- [ ] **Step 4:** tes lulus 3× berturut-turut (cek flakiness).
-- [ ] **Step 5: Commit** `feat(queue): retry, timeout, DLQ`.
+- [x] **Step 2:** jalankan tes, hasilnya FAIL.
+- [x] **Step 3:** implementasi.
+- [x] **Step 4:** tes lulus 3× berturut-turut (cek flakiness).
+- [x] **Step 5: Commit** `feat(queue): retry, timeout, DLQ`.
