@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "vibeguard-dev",
+      "credentials": [{ "accessKey": "vibeguard", "secretKey": "vibeguard-dev-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+# Infrastruktur dev lokal VibeGuard. Hanya untuk dev — jangan dipakai di produksi.
+name: vibeguard
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: vibeguard
+      POSTGRES_PASSWORD: vibeguard
+      POSTGRES_DB: vibeguard
+    ports:
+      - "127.0.0.1:${VG_PG_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vibeguard -d vibeguard"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  s3:
+    # Object storage kompatibel S3 untuk dev (SeaweedFS, Apache-2.0).
+    # Image minio/minio tidak lagi tersedia publik di Docker Hub.
+    image: chrislusf/seaweedfs:latest
+    command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json -ip.bind=0.0.0.0
+    ports:
+      - "127.0.0.1:${VG_S3_PORT:-9000}:8333"
+    volumes:
+      - s3data:/data
+      - ./dev/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/status || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  s3-init:
+    image: chrislusf/seaweedfs:latest
+    depends_on:
+      s3:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c", "echo 's3.bucket.create -name vibeguard-dev' | weed shell -master=s3:9333"]
+    restart: "no"
+
+volumes:
+  pgdata:
+  s3data:
