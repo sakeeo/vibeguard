@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ScanForm } from "../components/ScanForm";
 import { getContext } from "../lib/context";
-import { listScans, previousGrade } from "../lib/data";
+import { displayTarget, listScans, previousGrade } from "../lib/data";
 import { STATUS_LABEL } from "../lib/present";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +35,7 @@ export default function Home() {
           <tbody>
             {scans.map((s) => (
               <tr key={s.id}>
-                <td className="mono"><Link href={`/scans/${s.id}`}>{new URL(s.target_value).host}{new URL(s.target_value).pathname === "/" ? "" : new URL(s.target_value).pathname}</Link></td>
+                <td className="mono"><Link href={`/scans/${s.id}`}>{displayTarget(ctx.db, s.target_value)}</Link></td>
                 <td><strong>{s.grade ?? "—"}</strong>{trend(s.grade, previousGrade(ctx.db, s))}</td>
                 <td>{STATUS_LABEL[s.status] ?? s.status}</td>
                 <td><time dateTime={s.created_at}>{new Date(s.created_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}</time></td>

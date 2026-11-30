@@ -45,3 +45,17 @@ export function summarize(findings: Finding[]): ScanResult["counts"] {
 export function scoreAndRank(findings: Finding[]) {
   return { score: computeScore(findings), findings: rankFindings(findings) };
 }
+
+/** Label target yang aman untuk tampilan (URL → host+path; supabase:<id> → user@host/db). */
+export function displayTarget(db: Db, target: string): string {
+  if (target.startsWith("supabase:")) {
+    const row = db.prepare("select external_ref from integrations where id = ?").get(target.slice(9)) as { external_ref: string } | undefined;
+    return `Supabase · ${row?.external_ref ?? "integrasi dihapus"}`;
+  }
+  try {
+    const u = new URL(target);
+    return u.host + (u.pathname === "/" ? "" : u.pathname);
+  } catch {
+    return target;
+  }
+}

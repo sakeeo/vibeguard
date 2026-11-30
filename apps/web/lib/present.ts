@@ -27,6 +27,8 @@ export const ERROR_TEXT: Record<string, string> = {
   target_rejected: "Alamat ini mengarah ke jaringan internal/terlarang, jadi tidak dipindai (perlindungan SSRF).",
   scan_failed: "Situs tidak bisa dijangkau setelah beberapa percobaan. Periksa URL dan koneksi, lalu coba lagi.",
   unsupported_target: "Jenis target ini belum didukung di dashboard.",
+  supabase_connection: "Tidak bisa terhubung ke database (kredensial ditolak atau server tidak terjangkau). Periksa connection string di Pengaturan.",
+  integration_revoked: "Integrasi Supabase sudah dicabut. Tambahkan lagi di Pengaturan untuk memindai.",
 };
 
 export function escapeHtml(s: string): string {

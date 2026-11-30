@@ -1,5 +1,5 @@
 import { fingerprint, maskSecret, newId, validateFinding, type Finding } from "@vibeguard/core";
-import type { RawFinding } from "@vibeguard/scanner";
+import type { RawFinding } from "./tools.js";
 
 export type MarkStatus = "open" | "not_an_issue" | "accepted_risk";
 

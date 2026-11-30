@@ -1,7 +1,7 @@
 import { computeScore, newId, rankFindings, validateFinding, type Finding, type ScanResult } from "@vibeguard/core";
 import type { Db } from "@vibeguard/db";
 import type { Queue } from "@vibeguard/queue";
-import type { MarkStatus } from "./normalize.js";
+import type { MarkStatus } from "@vibeguard/scanner";
 
 export const RULES_VERSION = "1.0";
 
@@ -38,6 +38,22 @@ export async function createScan(
       target,
       JSON.stringify({ scanId: id, mode: "passive" }),
     );
+  })();
+  await queue.enqueueScan({ scanId: id });
+  return id;
+}
+
+/** Scan database Supabase milik pengguna lewat integrasi tersimpan (Fase 5). */
+export async function createSupabaseScan(db: Db, queue: Queue, input: { integrationId: string }): Promise<string> {
+  const row = db.prepare("select external_ref from integrations where id = ? and revoked_at is null").get(input.integrationId) as { external_ref: string } | undefined;
+  if (!row) throw new Error("Integrasi tidak ditemukan atau sudah dicabut");
+  const id = newId("scn");
+  const target = `supabase:${input.integrationId}`;
+  db.transaction(() => {
+    db.prepare(
+      `insert into scans (id, target_type, target_value, source, status, rules_version) values (?, 'supabase', ?, 'web', 'queued', ?)`,
+    ).run(id, target, RULES_VERSION);
+    db.prepare("insert into audit_log (action, target, scope) values ('scan.create', ?, ?)").run(row.external_ref, JSON.stringify({ scanId: id, mode: "metadata" }));
   })();
   await queue.enqueueScan({ scanId: id });
   return id;

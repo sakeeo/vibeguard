@@ -14,6 +14,43 @@ export const RULE_META: Record<string, Meta> = {
       aiPrompt: "Aktifkan Row Level Security di tabel Supabase <tabel>, buat policy select/insert/update/delete yang hanya mengizinkan pemilik baris (auth.uid() = user_id), dan cabut grant untuk role anon.",
     },
   },
+  "VG-SUPA-002": {
+    title: "RLS mati di tabel yang diekspos API",
+    owasp: ["A01:2025"],
+    cwe: ["CWE-284"],
+    remediation: {
+      summary: "Aktifkan RLS di tabel ini, lalu buat policy sesuai pemilik data. Tanpa RLS, siapa pun yang punya akses API bisa membaca/mengubah semua baris.",
+      sql: "alter table <skema>.<tabel> enable row level security;\ncreate policy \"pemilik\" on <skema>.<tabel> for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);",
+      aiPrompt: "Aktifkan Row Level Security di tabel <tabel> dan buat policy yang hanya mengizinkan pemilik baris (auth.uid() = user_id) untuk select/insert/update/delete.",
+    },
+  },
+  "VG-SUPA-003": {
+    title: "Policy RLS terlalu longgar (using true)",
+    owasp: ["A01:2025"],
+    cwe: ["CWE-284", "CWE-639"],
+    remediation: {
+      summary: "Ganti kondisi `true` dengan pengecekan kepemilikan (mis. auth.uid() = user_id), atau batasi policy ke role yang tepat.",
+      sql: "drop policy \"<nama policy>\" on <skema>.<tabel>;\ncreate policy \"pemilik\" on <skema>.<tabel> for <perintah> to authenticated using (auth.uid() = user_id);",
+    },
+  },
+  "VG-SUPA-004": {
+    title: "Grant berlebih ke anon/authenticated",
+    owasp: ["A01:2025"],
+    cwe: ["CWE-732"],
+    remediation: {
+      summary: "Cabut grant yang tidak dibutuhkan. TRUNCATE tidak tunduk pada RLS, jadi role publik bisa mengosongkan tabel.",
+      sql: "revoke truncate on <skema>.<tabel> from anon, authenticated;",
+    },
+  },
+  "VG-SUPA-006": {
+    title: "Bucket Storage publik",
+    owasp: ["A01:2025"],
+    cwe: ["CWE-284"],
+    remediation: {
+      summary: "Jadikan bucket privat bila berisi dokumen pengguna, lalu bagikan file lewat signed URL berjangka waktu.",
+      sql: "update storage.buckets set public = false where id = '<bucket>';",
+    },
+  },
   "VG-SUPA-005": {
     title: "Kunci service_role Supabase ada di kode browser",
     owasp: ["A01:2025", "A04:2025"],
@@ -85,6 +122,45 @@ export const RULE_META: Record<string, Meta> = {
     owasp: ["A02:2025"],
     cwe: ["CWE-614", "CWE-1004"],
     remediation: { summary: "Set cookie sesi dengan Secure, HttpOnly, dan SameSite=Lax/Strict." },
+  },
+  "VG-SEC-002": {
+    title: "Secret tersimpan di repo",
+    owasp: ["A04:2025", "A02:2025"],
+    cwe: ["CWE-798"],
+    remediation: {
+      summary: "Rotasi secret di dashboard penyedia (anggap sudah bocor), pindahkan ke .env yang di-gitignore, dan hapus dari riwayat git bila repo pernah publik.",
+      aiPrompt: "Pindahkan semua secret dari kode ke variabel environment server, tambahkan .env ke .gitignore, dan pastikan tidak ada secret yang di-hardcode.",
+    },
+  },
+  "VG-DEP-002": {
+    title: "Dependensi di lockfile punya celah keamanan yang diketahui",
+    owasp: ["A03:2025"],
+    cwe: ["CWE-1395"],
+    remediation: { summary: "Perbarui paket ke versi yang sudah diperbaiki (npm/pnpm update), lalu jalankan ulang tes." },
+  },
+  "VG-PAY-001": {
+    title: "Webhook pembayaran tanpa validasi tanda tangan",
+    owasp: ["A08:2025"],
+    cwe: ["CWE-345"],
+    remediation: {
+      summary: "Verifikasi tanda tangan notifikasi sebelum mengubah status pesanan (Midtrans: signature_key SHA512; Xendit: x-callback-token; DOKU: header Signature HMAC-SHA256), bandingkan dengan crypto.timingSafeEqual, dan proses secara idempoten.",
+      aiPrompt: "Di handler webhook pembayaran, verifikasi tanda tangan resmi penyedia (Midtrans signature_key / Xendit x-callback-token / DOKU Signature) memakai secret dari env server sebelum memperbarui database; tolak dengan 401 bila tidak valid.",
+    },
+  },
+  "VG-PAY-002": {
+    title: "Status pembayaran dipercaya dari parameter klien",
+    owasp: ["A08:2025", "A06:2025"],
+    cwe: ["CWE-602"],
+    remediation: { summary: "Jangan menandai pesanan lunas dari halaman redirect/parameter URL. Tunggu webhook tervalidasi atau cek status ke API penyedia dari server." },
+  },
+  "VG-AI-001": {
+    title: "Endpoint AI tanpa pemeriksaan login/batas request",
+    owasp: ["LLM10:2025"],
+    cwe: ["CWE-770"],
+    remediation: {
+      summary: "Wajibkan login dan pasang rate limit per pengguna sebelum memanggil API AI, supaya kuota/tagihan tidak bisa disalahgunakan.",
+      aiPrompt: "Tambahkan pengecekan sesi login dan rate limit per pengguna (mis. @upstash/ratelimit) di route API yang memanggil LLM, kembalikan 401/429 bila gagal.",
+    },
   },
   "VG-DEP-001": {
     title: "Library JavaScript di halaman punya celah keamanan yang diketahui",

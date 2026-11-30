@@ -6,6 +6,7 @@ import { openDb, type Db } from "@vibeguard/db";
 import { createSafeFetcher, type SafeFetcher } from "@vibeguard/net";
 import { createQueue, type Queue } from "@vibeguard/queue";
 import { loadRetireRepository, webRules, type WebRule } from "@vibeguard/rules";
+import { loadLocalKey, type LocalKey } from "@vibeguard/supabase";
 import { startWorker, type WebRule as WorkerRule } from "@vibeguard/worker";
 
 export interface AppContext {
@@ -15,6 +16,7 @@ export interface AppContext {
   queue: Queue;
   fetcher: SafeFetcher;
   rules: WebRule[];
+  secretKey: LocalKey;
 }
 
 export function dataDir(): string {
@@ -32,7 +34,7 @@ export function getContext(): AppContext {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const dbFile = join(dir, "vibeguard.db");
   const db = openDb(dbFile);
-  const ctx: AppContext = { dataDir: dir, dbFile, db, queue: createQueue(db), fetcher: createSafeFetcher(), rules: webRules() };
+  const ctx: AppContext = { dataDir: dir, dbFile, db, queue: createQueue(db), fetcher: createSafeFetcher(), rules: webRules(), secretKey: loadLocalKey(dir) };
   g[KEY] = ctx;
   return ctx;
 }
@@ -55,6 +57,7 @@ export async function startBackground(): Promise<void> {
     queue: ctx.queue,
     browser,
     fetcher: ctx.fetcher,
+    secretKey: ctx.secretKey,
     get rules(): WorkerRule[] {
       return ctx.rules;
     },

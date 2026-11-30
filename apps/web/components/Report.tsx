@@ -3,13 +3,13 @@ import Link from "next/link";
 import { DISCLAIMER, GRADE_TEXT, locationText, STATUS_LABEL } from "../lib/present";
 import { SeverityBadge } from "./SeverityBadge";
 
-export function Report({ result, base, demo = false }: { result: ScanResult; base: string; demo?: boolean }) {
+export function Report({ result, base, demo = false, targetLabel }: { result: ScanResult; base: string; demo?: boolean; targetLabel?: string }) {
   const grade = result.score?.grade;
   const c = result.counts;
   return (
     <div>
       {demo && <span className="ribbon">Contoh · data dari korpus aplikasi rentan buatan sendiri</span>}
-      <p className="mono muted">{result.target.value}</p>
+      <p className="mono muted">{targetLabel ?? result.target.value}</p>
       <section className="card grade" aria-label={`Nilai ${grade ?? "belum ada"}`}>
         <div className={`grade-letter g-${grade ?? "none"}`} aria-hidden="true">{grade ?? "—"}</div>
         <div>

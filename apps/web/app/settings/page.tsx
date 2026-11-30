@@ -1,6 +1,8 @@
 import { maskSecret } from "@vibeguard/core";
 import { llmConfigFromEnv } from "@vibeguard/worker";
+import { listIntegrations } from "@vibeguard/supabase";
 import { DeleteAll } from "../../components/DeleteAll";
+import { SupabaseIntegrations } from "../../components/SupabaseIntegrations";
 import { getContext } from "../../lib/context";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +26,9 @@ export default function Settings() {
       </div>
 
       <h2>Supabase (opsional)</h2>
-      <div className="card"><p className="muted">Pemeriksaan RLS/policy lewat token milik Anda sendiri tersedia di Fase 5.</p></div>
+      <div className="card">
+        <SupabaseIntegrations items={listIntegrations(ctx.db).map((i) => ({ id: i.id, ref: i.external_ref, createdAt: i.created_at, revoked: i.revoked_at !== null }))} />
+      </div>
 
       <h2>Data</h2>
       <div className="card">

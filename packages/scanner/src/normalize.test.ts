@@ -1,4 +1,4 @@
-import type { RawFinding } from "@vibeguard/scanner";
+import type { RawFinding } from "./tools.js";
 import { describe, expect, it } from "vitest";
 import { normalizeFindings } from "./normalize.js";
 
