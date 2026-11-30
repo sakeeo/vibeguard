@@ -35,6 +35,15 @@ describe("compareVersions", () => {
   });
 });
 
+describe("detectLibraries", () => {
+  it("versi dari nama file '.min' dinormalkan dan tidak menggandakan temuan", async () => {
+    const { detectLibraries } = await import("./rules/dependencies.js");
+    const repo = { jquery: { extractors: { filename: ["jquery-(§§version§§)(\\.min)?\\.js"], filecontent: ["/\\*! jQuery v(§§version§§)"] } } };
+    const libs = detectLibraries(repo, [{ url: "https://a.example/js/jquery-1.12.4.min.js", content: "/*! jQuery v1.12.4 | x */" }]);
+    expect(libs.map((l) => `${l.name}@${l.version}`)).toEqual(["jquery@1.12.4"]);
+  });
+});
+
 describe("rowCountFromContentRange", () => {
   it.each([["0-0/42", 42], ["*/0", 0], ["*/*", undefined], [undefined, undefined]])("%s → %s", (v, n) => {
     expect(rowCountFromContentRange(v)).toBe(n);

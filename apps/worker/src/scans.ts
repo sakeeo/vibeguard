@@ -5,6 +5,10 @@ import type { MarkStatus } from "./normalize.js";
 
 export const RULES_VERSION = "1.0";
 
+export function isConsentRequired(err: unknown): err is ConsentRequiredError {
+  return err instanceof Error && err.name === "ConsentRequiredError";
+}
+
 export class ConsentRequiredError extends Error {
   constructor() {
     super("Scan URL butuh persetujuan: pastikan Anda pemilik aplikasi atau punya izin (FR-23).");

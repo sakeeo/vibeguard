@@ -1,7 +1,7 @@
 import { collectPage, type BrowserHandle, type CollectedPage } from "@vibeguard/collector";
 import { computeScore } from "@vibeguard/core";
 import { purgeExpired, type Db } from "@vibeguard/db";
-import { TargetRejectedError, type SafeFetcher } from "@vibeguard/net";
+import { isTargetRejected, type SafeFetcher } from "@vibeguard/net";
 import type { Queue } from "@vibeguard/queue";
 import type { WebRule } from "@vibeguard/rules";
 import { runTools, type RawFinding, type ToolAdapter } from "@vibeguard/scanner";
@@ -78,7 +78,7 @@ export async function processScan(scanId: string, deps: WorkerDeps, signal?: Abo
     try {
       page = await collectPage(scan.target_value, { browser: deps.browser, fetcher: deps.fetcher });
     } catch (err) {
-      if (err instanceof TargetRejectedError) throw new NonRetryableScanError("target_rejected");
+      if (isTargetRejected(err)) throw new NonRetryableScanError("target_rejected");
       throw err; // galat jaringan sementara → dicoba ulang oleh antrian
     }
     if (signal?.aborted) throw new Error("dibatalkan");

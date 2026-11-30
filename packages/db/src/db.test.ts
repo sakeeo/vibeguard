@@ -122,3 +122,13 @@ describe("purgeExpired (retensi 90 hari, NFR-05)", () => {
     expect(db.prepare("select count(*) n from findings").get()).toEqual({ n: 0 });
   });
 });
+
+describe("migrations.gen.ts", () => {
+  it("sinkron dengan file SQL di migrations/ (jalankan gen:migrations bila gagal)", async () => {
+    const { readdirSync, readFileSync } = await import("node:fs");
+    const dir = new URL("../migrations/", import.meta.url);
+    const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
+    expect(listMigrations().map((m) => m.version)).toEqual(files.map((f) => f.replace(/\.sql$/, "")));
+    for (const m of listMigrations()) expect(m.sql).toBe(readFileSync(new URL(`${m.version}.sql`, dir), "utf8"));
+  });
+});

@@ -72,8 +72,10 @@ export function detectLibraries(repo: RetireRepository, scripts: { url: string |
       ];
       for (const [patterns, subject] of candidates) {
         for (const p of patterns ?? []) {
-          const v = subject ? compile(p)?.exec(subject)?.[1] : undefined;
-          if (v) found.set(`${name}@${v}@${where}`, { name, version: v, url: where });
+          const raw = subject ? compile(p)?.exec(subject)?.[1] : undefined;
+          // Pola nama file bisa ikut menangkap sufiks build (mis. "1.12.4.min") → normalkan.
+          const v = raw?.replace(/[.-]min$/i, "").replace(/[.-]$/, "");
+          if (v) found.set(`${name}@${v}`, { name, version: v, url: where });
         }
       }
     }

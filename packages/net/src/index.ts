@@ -1,4 +1,4 @@
-export { isBlockedAddress, validateTargetUrl, TargetRejectedError } from "./policy.js";
+export { isBlockedAddress, isTargetRejected, validateTargetUrl, TargetRejectedError } from "./policy.js";
 export { DomainRateLimiter, type Clock } from "./rate-limit.js";
 export {
   createSafeFetcher,

@@ -1,22 +1,16 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
+import { MIGRATIONS } from "./migrations.gen.js";
 
 export type Db = Database.Database;
-
-const MIGRATIONS_DIR = fileURLToPath(new URL("../migrations/", import.meta.url));
 
 export interface Migration {
   version: string;
   sql: string;
 }
 
-/** Migrasi forward-only `NNNN_nama.sql`, urut berdasarkan nama file. */
-export function listMigrations(dir = MIGRATIONS_DIR): Migration[] {
-  return readdirSync(dir)
-    .filter((f) => /^\d{4}_[a-z0-9_]+\.sql$/.test(f))
-    .sort()
-    .map((f) => ({ version: f.replace(/\.sql$/, ""), sql: readFileSync(`${dir}${f}`, "utf8") }));
+/** Migrasi forward-only `NNNN_nama.sql` (di-embed oleh gen:migrations), urut berdasarkan versi. */
+export function listMigrations(): Migration[] {
+  return [...MIGRATIONS].sort((a, b) => a.version.localeCompare(b.version));
 }
 
 /** Terapkan migrasi yang belum ada; tiap migrasi dalam satu transaksi. */

@@ -49,3 +49,13 @@ describe("validateTargetUrl", () => {
     expect(() => validateTargetUrl(url)).toThrow(/URL target ditolak/);
   });
 });
+
+describe("isTargetRejected", () => {
+  it("mengenali galat lewat nama (tahan duplikasi modul saat bundling)", async () => {
+    const { isTargetRejected, TargetRejectedError } = await import("./policy.js");
+    expect(isTargetRejected(new TargetRejectedError("x"))).toBe(true);
+    const copy = Object.assign(new Error("URL target ditolak: x"), { name: "TargetRejectedError" });
+    expect(isTargetRejected(copy)).toBe(true);
+    expect(isTargetRejected(new Error("lain"))).toBe(false);
+  });
+});

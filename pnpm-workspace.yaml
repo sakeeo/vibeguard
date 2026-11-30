@@ -6,3 +6,6 @@ allowBuilds:
   lefthook: false
   # binary native SQLite (prebuilt, fallback compile)
   better-sqlite3: true
+overrides:
+  # satu versi tipe Node (sesuai runtime 22 LTS); versi ganda membuat tipe child_process bentrok
+  "@types/node": ^22.20.7

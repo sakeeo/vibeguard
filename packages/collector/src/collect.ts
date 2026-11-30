@@ -1,4 +1,4 @@
-import { TargetRejectedError, type SafeFetcher } from "@vibeguard/net";
+import { isTargetRejected, type SafeFetcher } from "@vibeguard/net";
 import { chromium, type Browser, type Route } from "playwright-core";
 
 /** Hasil pengumpulan halaman untuk aturan web pasif. Tidak memuat nilai cookie. */
@@ -115,7 +115,7 @@ export async function collectPage(url: string, opts: CollectOptions): Promise<Co
         await route.fulfill({ status: res.status, headers, body: res.body ?? Buffer.alloc(0) });
       } catch (err) {
         if (isMainDoc) mainError = err;
-        await block(route, err instanceof TargetRejectedError ? "policy" : "error");
+        await block(route, isTargetRejected(err) ? "policy" : "error");
       }
     });
 

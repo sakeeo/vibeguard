@@ -82,6 +82,14 @@ export class TargetRejectedError extends Error {
   }
 }
 
+/**
+ * Cek galat penolakan target tanpa `instanceof`: saat kode di-bundle (mis. Next.js) kelas yang sama
+ * bisa termuat dua kali sehingga `instanceof` gagal.
+ */
+export function isTargetRejected(err: unknown): err is TargetRejectedError {
+  return err instanceof Error && err.name === "TargetRejectedError";
+}
+
 /** Validasi URL target scan pasif: http/https, port 80/443, tanpa kredensial, bukan host/IP internal. */
 export function validateTargetUrl(raw: string): URL {
   let url: URL;

@@ -1,7 +1,7 @@
 import { lookup as dnsLookup } from "node:dns/promises";
 import type { LookupAddress } from "node:dns";
 import { Agent, request } from "undici";
-import { isBlockedAddress, TargetRejectedError, validateTargetUrl } from "./policy.js";
+import { isBlockedAddress, isTargetRejected, TargetRejectedError, validateTargetUrl } from "./policy.js";
 import { DomainRateLimiter } from "./rate-limit.js";
 
 export type Resolver = (hostname: string) => Promise<LookupAddress[]>;
@@ -144,7 +144,7 @@ export function createSafeFetcher(opts: SafeFetcherOptions = {}): SafeFetcher {
           res = await once(url, method, headers, signal);
         } catch (err) {
           const cause = err instanceof Error ? (err.cause ?? err) : err;
-          if (cause instanceof TargetRejectedError) throw cause;
+          if (isTargetRejected(cause)) throw cause;
           throw err;
         }
         const location = res.headers["location"];

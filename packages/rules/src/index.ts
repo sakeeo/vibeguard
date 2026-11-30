@@ -34,3 +34,4 @@ export function webRules(opts: { retire?: RetireRepository } = {}): WebRule[] {
     ...(opts.retire ? [createDependencyRule(opts.retire)] : []),
   ];
 }
+export { fixtureFetch, fixturePage, loadFixtures, materialize, metrics, runFixture, type Fixture, type FixtureResult, type RuleMetrics } from "./corpus.js";

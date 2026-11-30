@@ -1,4 +1,5 @@
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcessByStdio, type SpawnOptions } from "node:child_process";
+import type { Readable } from "node:stream";
 
 export interface RunProcessOptions {
   timeoutMs?: number;
@@ -33,13 +34,14 @@ export function runProcess(cmd: string, args: string[], opts: RunProcessOptions 
 
   return new Promise((resolve, reject) => {
     const start = Date.now();
-    const child = spawn(cmd, args, {
-      cwd: opts.cwd,
-      env,
+    const spawnOpts: SpawnOptions = {
+      env: env as NodeJS.ProcessEnv, // env minimal; Next menambah NODE_ENV wajib di tipe ProcessEnv
       detached: process.platform !== "win32", // grup proses sendiri
       stdio: ["ignore", "pipe", "pipe"],
       windowsHide: true,
-    });
+      ...(opts.cwd !== undefined ? { cwd: opts.cwd } : {}),
+    };
+    const child = spawn(cmd, args, spawnOpts) as ChildProcessByStdio<null, Readable, Readable>;
     const out: Buffer[] = [];
     const err: Buffer[] = [];
     let outSize = 0;
@@ -78,7 +80,7 @@ export function runProcess(cmd: string, args: string[], opts: RunProcessOptions 
       opts.signal?.removeEventListener("abort", onAbort);
       reject(e.code === "ENOENT" ? Object.assign(new Error(`alat tidak ditemukan: ${cmd} (ENOENT)`), { code: "ENOENT" }) : e);
     });
-    child.on("close", (code) => {
+    child.on("close", (code: number | null) => {
       clearTimeout(timer);
       opts.signal?.removeEventListener("abort", onAbort);
       if (timedOut) killTree(); // pastikan cucu ikut mati
