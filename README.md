@@ -28,7 +28,7 @@ Pindai **hanya aplikasi milik Anda atau yang Anda punya izin tertulis untuk memi
 ## Menjalankan dashboard lokal
 ```bash
 pnpm install
-pnpm exec playwright-core install chromium-headless-shell   # sekali saja, untuk membuka halaman target
+pnpm --filter @vibeguard/collector exec playwright-core install chromium-headless-shell   # sekali saja
 pnpm dev                                                       # atau: pnpm build && pnpm start
 ```
 Terminal mencetak tautan `http://127.0.0.1:4317/?token=…`. Buka tautan itu, karena dashboard hanya menerima akses dari mesin ini dengan token lokal tersebut (perlindungan CSRF/DNS rebinding, bukan sistem akun). Data tersimpan di `~/.vibeguard/` (atur lewat `VIBEGUARD_DATA_DIR`).

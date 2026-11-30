@@ -8,6 +8,10 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+// Muat .env dari root repo (pengaturan LLM dll.). Variabel yang sudah ada di environment tidak ditimpa.
+const rootEnv = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", ".env");
+if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
+
 const args = process.argv.slice(2);
 const mode = args[0] === "start" ? "start" : "dev";
 const opt = (name, def) => {
