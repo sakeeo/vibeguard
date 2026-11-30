@@ -18,7 +18,9 @@ pnpm lint
 step "3/8 typecheck"
 pnpm typecheck
 
-step "4/8 test"
+step "4/8 test (butuh Postgres lokal)"
+node scripts/dev-check.mjs
+docker compose up -d --wait postgres
 pnpm test
 
 step "5/8 secret scan (seluruh riwayat)"

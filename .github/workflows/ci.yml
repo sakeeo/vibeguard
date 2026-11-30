@@ -16,6 +16,19 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: vibeguard
+          POSTGRES_PASSWORD: vibeguard
+          POSTGRES_DB: vibeguard
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U vibeguard -d vibeguard"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgres://vibeguard:vibeguard@localhost:5432/vibeguard
     steps:
       - uses: actions/checkout@v4
         with:
