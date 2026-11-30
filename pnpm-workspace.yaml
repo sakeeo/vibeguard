@@ -1,3 +1,6 @@
 packages:
   - "apps/*"
   - "packages/*"
+allowBuilds:
+  # hook dipasang lewat skrip `prepare`, postinstall lefthook tidak perlu
+  lefthook: false

@@ -1,0 +1,4 @@
+pre-commit:
+  commands:
+    gitleaks:
+      run: bash scripts/gitleaks.sh git --staged --redact --no-banner -v .

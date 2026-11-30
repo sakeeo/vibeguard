@@ -1,0 +1,13 @@
+# Config Gitleaks VibeGuard: aturan bawaan + allowlist kredensial DEV lokal yang memang publik.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Kredensial dev lokal (compose) dan contoh env tanpa nilai asli"
+paths = [
+  '''^\.env\.example$''',
+  '''^dev/seaweedfs/s3\.json$''',
+]
+regexes = [
+  '''vibeguard-dev-secret''',
+]

@@ -68,7 +68,7 @@
 - Produces: `maskSecret(value: string): string`.
 
 - [ ] **Step 1: Tes gagal:**
-  - `maskSecret("sk_live_abcdefghijkl1234")` → `"sk_l…1234"`;
+  - `maskSecret("sk_live_abcdefghijkl1234")` → `"sk_l…1234"`; <!-- gitleaks:allow (data uji dummy) -->
   - 12 karakter `"abcdefghijkl"` → `"abcd…ijkl"`;
   - 11 karakter → `"****"`;
   - `""` → `"****"`;
