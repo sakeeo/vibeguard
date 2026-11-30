@@ -2,7 +2,7 @@
 
 Scanner keamanan **lokal** untuk aplikasi buatan AI (vibe coding: Lovable, Bolt, Cursor, dll.). VibeGuard berjalan di mesin Anda sendiri sebagai web dashboard lokal, tanpa pendaftaran, akun, atau paket berbayar.
 
-> 🚧 Status: dalam pengembangan (fondasi + inti data selesai). Rencana per fase ada di [`docs/superpowers/plans/`](docs/superpowers/plans/2026-11-30-00-roadmap.md).
+> 🚧 Status: dalam pengembangan — mesin scan, 14 aturan web, dan dashboard lokal sudah jalan; CLI/MCP & integrasi Supabase menyusul. Rencana per fase ada di [`docs/superpowers/plans/`](docs/superpowers/plans/2026-11-30-00-roadmap.md).
 
 ## Apa yang diperiksa
 - Tabel Supabase / Firebase yang bisa dibaca tanpa login
@@ -25,6 +25,16 @@ Pindai **hanya aplikasi milik Anda atau yang Anda punya izin tertulis untuk memi
 | `packages/queue` | Antrian job lokal (SQLite) |
 | `packages/cli` | CLI `npx vibeguard` |
 
+## Menjalankan dashboard lokal
+```bash
+pnpm install
+pnpm exec playwright-core install chromium-headless-shell   # sekali saja, untuk membuka halaman target
+pnpm dev                                                       # atau: pnpm build && pnpm start
+```
+Terminal mencetak tautan `http://127.0.0.1:4317/?token=…`. Buka tautan itu, karena dashboard hanya menerima akses dari mesin ini dengan token lokal tersebut (perlindungan CSRF/DNS rebinding, bukan sistem akun). Data tersimpan di `~/.vibeguard/` (atur lewat `VIBEGUARD_DATA_DIR`).
+
+Belum punya aplikasi untuk dipindai? Buka **Contoh laporan**: aturan asli dijalankan pada korpus aplikasi rentan buatan sendiri.
+
 ## Mulai (developer)
 Prasyarat:
 - Node **22 LTS** (lihat `.nvmrc`)
@@ -43,7 +53,7 @@ pnpm test
 | `pnpm test` / `typecheck` / `lint` | Pemeriksaan kode |
 | `pnpm ci:local` | Pemeriksaan yang sama dengan CI: secret, celah dependensi (OSV), lisensi, SBOM. Kalau binary alatnya tidak ada, dipakai image Docker. |
 
-Data lokal (database SQLite dan laporan) disimpan di `VIBEGUARD_DATA_DIR`, default `./.vibeguard`. Masa simpannya 90 hari. Untuk membuat cadangan, cukup salin foldernya.
+Data lokal (database SQLite dan laporan) disimpan di `VIBEGUARD_DATA_DIR`, default `~/.vibeguard`. Masa simpannya 90 hari. Untuk membuat cadangan, cukup salin foldernya.
 
 ### Opsional: penjelasan AI (pakai key sendiri)
 Isi `LLM_BASE_URL`, `LLM_API_KEY`, dan `LLM_MODEL` dengan endpoint yang kompatibel OpenAI, misalnya DeepSeek, OpenAI, atau Ollama lokal. Tanpa key, VibeGuard memakai teks penjelasan bawaan. Yang dikirim ke LLM hanya teks temuan yang sudah disamarkan, tidak pernah secret atau isi data.
