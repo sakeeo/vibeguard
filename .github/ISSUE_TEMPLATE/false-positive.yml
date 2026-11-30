@@ -1,0 +1,29 @@
+name: Peringatan palsu / aturan meleset
+description: Temuan yang salah (false positive) atau celah yang tidak terdeteksi (false negative)
+labels: [rules]
+body:
+  - type: markdown
+    attributes:
+      value: "Ganti semua secret/kunci dengan nilai palsu. Jangan sertakan data pribadi atau URL aplikasi orang lain."
+  - type: input
+    id: rule
+    attributes:
+      label: ID aturan
+      placeholder: VG-SEC-001
+    validations: { required: true }
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Jenis
+      options: [Peringatan palsu (false positive), Celah tidak terdeteksi (false negative)]
+    validations: { required: true }
+  - type: textarea
+    id: sample
+    attributes:
+      label: Contoh minimal (kode/header/konfigurasi, disamarkan)
+      render: text
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes:
+      label: Kenapa menurut Anda hasilnya salah?
