@@ -8,3 +8,4 @@ export { fingerprint, normalizeLocation } from "./fingerprint.js";
 export { computeScore, type Score, type ScoreOptions } from "./scoring/score.js";
 export { rankFindings, topFindings } from "./scoring/rank.js";
 export { FORMULA_V1_0, type Grade } from "./scoring/formula.js";
+export { buildSarif, SARIF_MAX_BYTES, SARIF_SCHEMA, type SarifOptions } from "./sarif.js";
