@@ -2,7 +2,7 @@
 
 Scanner keamanan **lokal** untuk aplikasi buatan AI (vibe coding: Lovable, Bolt, Cursor, dll.). VibeGuard berjalan di mesin Anda sendiri sebagai web dashboard lokal, tanpa pendaftaran, akun, atau paket berbayar.
 
-> 🚧 Status: dalam pengembangan — mesin scan, 14 aturan web, dan dashboard lokal sudah jalan; CLI/MCP & integrasi Supabase menyusul. Rencana per fase ada di [`docs/superpowers/plans/`](docs/superpowers/plans/2026-11-30-00-roadmap.md).
+> 🚧 Status: dalam pengembangan — dashboard lokal, 23 aturan (web, Supabase, repo), CLI + SARIF, dan MCP sudah jalan; rilis npm menyusul. Rencana per fase ada di [`docs/superpowers/plans/`](docs/superpowers/plans/2026-11-30-00-roadmap.md).
 
 ## Apa yang diperiksa
 - Tabel Supabase / Firebase yang bisa dibaca tanpa login
@@ -34,6 +34,33 @@ pnpm dev                                                       # atau: pnpm buil
 Terminal mencetak tautan `http://127.0.0.1:4317/?token=…`. Buka tautan itu, karena dashboard hanya menerima akses dari mesin ini dengan token lokal tersebut (perlindungan CSRF/DNS rebinding, bukan sistem akun). Data tersimpan di `~/.vibeguard/` (atur lewat `VIBEGUARD_DATA_DIR`).
 
 Belum punya aplikasi untuk dipindai? Buka **Contoh laporan**: aturan asli dijalankan pada korpus aplikasi rentan buatan sendiri.
+
+## CLI
+```bash
+pnpm --filter vibeguard build                       # bundle sekali → packages/cli/dist
+node packages/cli/bin/vibeguard.mjs scan .           # pindai folder proyek (kode tidak diunggah)
+node packages/cli/bin/vibeguard.mjs scan . --format sarif --output hasil   # untuk GitHub Code Scanning
+node packages/cli/bin/vibeguard.mjs scan-url https://app-anda.vercel.app --i-own-this
+```
+| Opsi | Arti |
+| :--- | :--- |
+| `--format pretty\|json\|sarif` | Bisa diulang; beberapa format butuh `--output` |
+| `--fail-on critical\|high\|medium\|low\|none` | Ambang kode keluar (default `high`) |
+| `--offline` | Lewati cek dependensi OSV (tanpa jaringan) |
+
+Kode keluar: `0` aman · `1` ada temuan ≥ ambang · `2` parsial · `3` salah pemakaian · `4` galat internal.
+Temuan yang bukan masalah: tambahkan fingerprint-nya ke `.vibeguardignore`.
+
+Pemeriksaan repo: secret di kode, kunci `service_role` di file klien, webhook Midtrans/Xendit/DOKU tanpa validasi tanda tangan, status bayar dari parameter URL, endpoint AI tanpa login/rate limit, dan dependensi bercelah (OSV, hanya nama+versi paket yang dikirim).
+
+## MCP (Cursor, Claude, dll.)
+```json
+{ "mcpServers": { "vibeguard": { "command": "node", "args": ["/path/ke/vibeguard/packages/cli/bin/vibeguard.mjs", "mcp"] } } }
+```
+Tool (semua hanya baca): `scan_path`, `scan_url` (wajib `i_own_this: true`), `list_rules`. Output dibungkus sebagai data tidak tepercaya; teks dari target disaring (anti prompt injection).
+
+## Supabase milik sendiri
+Di dashboard: **Pengaturan → Supabase**, tempel connection string role pembaca (SQL pembuatannya disediakan). VibeGuard hanya membaca katalog Postgres (RLS, policy, grant, bucket) dalam sesi read-only — isi tabel tidak pernah dibaca. Kredensial dienkripsi AES-256-GCM di `~/.vibeguard/`.
 
 ## Mulai (developer)
 Prasyarat:

@@ -15,6 +15,9 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # unggah SARIF dogfooding ke Code Scanning
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -42,6 +45,19 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      - name: Build CLI
+        run: pnpm --filter vibeguard build
+
+      - name: Dogfooding — VibeGuard memindai repo-nya sendiri (NFR-09)
+        run: node packages/cli/bin/vibeguard.mjs scan . --fail-on high --format sarif --format pretty --output vibeguard-self
+
+      - name: Unggah SARIF ke GitHub Code Scanning
+        if: always() && github.event_name == 'push'
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: vibeguard-self.sarif
+          category: vibeguard
 
       - name: Build dashboard (Next.js)
         run: pnpm build

@@ -21,6 +21,8 @@ pnpm typecheck
 step "4/8 test + build dashboard"
 pnpm test
 VIBEGUARD_DATA_DIR=/tmp/vg-ci VIBEGUARD_NO_WORKER=1 pnpm build
+pnpm --filter vibeguard build
+node packages/cli/bin/vibeguard.mjs scan . --fail-on high
 
 step "5/8 secret scan (seluruh riwayat)"
 bash scripts/gitleaks.sh git --redact --no-banner .

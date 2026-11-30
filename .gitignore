@@ -13,3 +13,4 @@ sbom.json
 .vibeguard/
 dist-site/
 *.tsbuildinfo
+vibeguard-self.*
