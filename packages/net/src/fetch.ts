@@ -1,6 +1,7 @@
 import { lookup as dnsLookup } from "node:dns/promises";
 import type { LookupAddress } from "node:dns";
 import { Agent, request } from "undici";
+import { HAPPY_EYEBALLS } from "./http.js";
 import { isBlockedAddress, isTargetRejected, TargetRejectedError, validateTargetUrl } from "./policy.js";
 import { DomainRateLimiter } from "./rate-limit.js";
 
@@ -74,6 +75,7 @@ export function createSafeFetcher(opts: SafeFetcherOptions = {}): SafeFetcher {
 
   const agent = new Agent({
     connect: {
+      ...HAPPY_EYEBALLS,
       lookup: (hostname: string, options: { all?: boolean }, cb: (...args: unknown[]) => void) => {
         resolver(hostname)
           .then((addrs) => {

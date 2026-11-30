@@ -1,6 +1,7 @@
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Finding } from "@vibeguard/core";
+import { networkFetch } from "@vibeguard/net";
 import type { RawFinding } from "@vibeguard/scanner";
 import { finding } from "../meta.js";
 import type { WebRule } from "../types.js";
@@ -136,7 +137,7 @@ export async function loadRetireRepository(opts: { cacheDir: string; maxAgeMs?: 
   const fresh = await stat(file).then((s) => Date.now() - s.mtimeMs < maxAge).catch(() => false);
   if (!fresh) {
     try {
-      const res = await (opts.fetchImpl ?? fetch)(RETIRE_REPOSITORY_URL, { signal: AbortSignal.timeout(20_000) });
+      const res = await (opts.fetchImpl ?? networkFetch)(RETIRE_REPOSITORY_URL, { signal: AbortSignal.timeout(20_000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const text = await res.text();
       JSON.parse(text);

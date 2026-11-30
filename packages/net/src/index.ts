@@ -9,3 +9,4 @@ export {
   type SafeMethod,
   type SafeResponse,
 } from "./fetch.js";
+export { HAPPY_EYEBALLS, networkFetch } from "./http.js";

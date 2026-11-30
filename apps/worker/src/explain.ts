@@ -1,5 +1,6 @@
 import type { Finding } from "@vibeguard/core";
 import type { Db } from "@vibeguard/db";
+import { networkFetch } from "@vibeguard/net";
 import { RULE_META } from "@vibeguard/rules";
 
 export interface Explanation {
@@ -65,7 +66,7 @@ export async function explainFinding(
   const cached = opts.db?.prepare("select value from settings where key = ?").get(cacheKey) as { value: string } | undefined;
   if (cached) return { ...base, lay: JSON.parse(cached.value) as string, generatedBy: "llm" };
   try {
-    const res = await (opts.fetchImpl ?? fetch)(`${opts.llm.baseUrl}/chat/completions`, {
+    const res = await (opts.fetchImpl ?? networkFetch)(`${opts.llm.baseUrl}/chat/completions`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${opts.llm.apiKey}` },
       signal: AbortSignal.timeout(opts.timeoutMs ?? 20_000),
