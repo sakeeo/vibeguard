@@ -17,6 +17,7 @@ Selesai dan terverifikasi. Ada beberapa penyimpangan dari rencana:
 - **SeaweedFS** (Apache-2.0) menggantikan MinIO, karena image `minio/minio` tidak lagi tersedia publik. Port host tetap 9000, dan env diganti dari `VG_MINIO_PORT` menjadi `VG_S3_PORT`.
 - **Gitleaks, OSV-Scanner, dan Syft** dijalankan lewat image Docker yang versinya dipin, kalau binary-nya tidak terpasang (`scripts/gitleaks.sh`, `scripts/ci-local.sh`).
 - **Pre-commit** memakai `gitleaks git --staged`, karena `protect` sudah usang di v8.30.
+- **Pemeriksa lisensi** memakai parser SPDX kecil buatan sendiri, bukan `spdx-expression-parse`. Alasannya, parser itu menolak ID huruf kecil (`agpl-3.0-or-later`), padahal ID seperti itu harus terdeteksi. Cakupannya **semua** dependensi, termasuk dev, bukan hanya `--prod`, karena `--prod` kosong di root workspace. SSPL ikut dilarang karena sejenis dengan ELv2.
 
 ## Global Constraints
 - Lisensi terlarang: `AGPL-*`, `Elastic-2.0` (ELv2). Kumpulan aturan Semgrep tidak boleh ada di repo.
