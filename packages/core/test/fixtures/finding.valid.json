@@ -1,0 +1,15 @@
+{
+  "id": "fnd_abcdefghij0123456789",
+  "ruleId": "VG-SUPA-001",
+  "title": "Tabel Supabase terbaca tanpa login",
+  "severity": "critical",
+  "owasp": ["A01:2025"],
+  "cwe": ["CWE-284"],
+  "source": "rule-engine",
+  "confidence": "firm",
+  "location": { "url": "https://app.example.com/rest/v1/profiles", "dbObject": "public.profiles" },
+  "evidence": "rowCount>0",
+  "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+  "remediation": { "summary": "Aktifkan RLS", "sql": "alter table public.profiles enable row level security;" },
+  "status": "open"
+}

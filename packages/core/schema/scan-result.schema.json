@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vibeguard.id/schema/v1/scan-result.json",
+  "title": "ScanResult",
+  "description": "Disusun dari contoh di INTERFACE_CONTRACT §1.2.",
+  "type": "object",
+  "required": ["id", "schemaVersion", "projectId", "target", "mode", "status", "counts", "tools", "findings", "truncated", "expiresAt"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^scn_[a-z0-9]{20}$" },
+    "schemaVersion": { "const": "1.0.0" },
+    "projectId": { "type": ["string", "null"], "pattern": "^prj_[a-z0-9]{20}$" },
+    "target": {
+      "type": "object",
+      "required": ["type", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["url", "repo", "supabase"] },
+        "value": { "type": "string", "maxLength": 2048 }
+      }
+    },
+    "mode": { "const": "passive" },
+    "status": { "enum": ["queued", "running", "completed", "partial", "failed"] },
+    "score": {
+      "type": "object",
+      "required": ["grade", "points", "formulaVersion"],
+      "additionalProperties": false,
+      "properties": {
+        "grade": { "enum": ["A", "B", "C", "D", "E", "F"] },
+        "points": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "formulaVersion": { "type": "string" }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": ["critical", "high", "medium", "low", "info"],
+      "additionalProperties": false,
+      "properties": {
+        "critical": { "type": "integer", "minimum": 0 },
+        "high": { "type": "integer", "minimum": 0 },
+        "medium": { "type": "integer", "minimum": 0 },
+        "low": { "type": "integer", "minimum": 0 },
+        "info": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "version", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "version": { "type": "string" },
+          "status": { "enum": ["ok", "failed", "timeout", "skipped"] },
+          "durationMs": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "findings": { "type": "array", "items": { "$ref": "https://vibeguard.id/schema/v1/finding.json" } },
+    "truncated": { "type": "boolean" },
+    "startedAt": { "type": "string", "format": "date-time" },
+    "completedAt": { "type": "string", "format": "date-time" },
+    "expiresAt": { "type": "string", "format": "date-time" }
+  }
+}

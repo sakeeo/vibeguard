@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vibeguard.id/schema/v1/finding.json",
+  "title": "Finding",
+  "type": "object",
+  "required": [
+    "id",
+    "ruleId",
+    "title",
+    "severity",
+    "owasp",
+    "cwe",
+    "source",
+    "location",
+    "fingerprint",
+    "remediation",
+    "status"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^fnd_[a-z0-9]{20}$"
+    },
+    "ruleId": {
+      "type": "string",
+      "pattern": "^VG-[A-Z]+-[0-9]{3}$"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "severity": {
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ]
+    },
+    "owasp": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(A(0[1-9]|10):2025|LLM(0[1-9]|10):2025)$"
+      },
+      "minItems": 1
+    },
+    "cwe": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^CWE-[0-9]+$"
+      },
+      "minItems": 1
+    },
+    "source": {
+      "enum": [
+        "rule-engine",
+        "gitleaks",
+        "nuclei",
+        "trivy",
+        "osv-scanner",
+        "retirejs",
+        "splinter",
+        "opengrep"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "confirmed",
+        "firm",
+        "tentative"
+      ],
+      "default": "firm"
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048
+        },
+        "file": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "dbObject": {
+          "type": "string",
+          "description": "mis. public.profiles"
+        },
+        "component": {
+          "type": "string",
+          "description": "mis. lodash@4.17.20"
+        }
+      },
+      "minProperties": 1
+    },
+    "evidence": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "SELALU tersamarkan (FR-11). Tidak pernah berisi data target."
+    },
+    "vuln": {
+      "type": "object",
+      "description": "Hanya untuk temuan library (FR-05)",
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "CVE-/GHSA-/OSV id"
+        },
+        "cvss4": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "cvssVector": {
+          "type": "string"
+        },
+        "epss": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "kev": {
+          "type": "boolean"
+        },
+        "fixedIn": {
+          "type": "string"
+        }
+      }
+    },
+    "fingerprint": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "remediation": {
+      "type": "object",
+      "required": [
+        "summary"
+      ],
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "sql": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "aiPrompt": {
+          "type": "string"
+        },
+        "docs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "explanation": {
+      "type": "object",
+      "properties": {
+        "lay": {
+          "type": "string"
+        },
+        "technical": {
+          "type": "string"
+        },
+        "generatedBy": {
+          "enum": [
+            "llm",
+            "template"
+          ]
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "open",
+        "fixed",
+        "not_an_issue",
+        "accepted_risk"
+      ]
+    },
+    "statusReason": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "firstSeenAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "lastSeenAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
