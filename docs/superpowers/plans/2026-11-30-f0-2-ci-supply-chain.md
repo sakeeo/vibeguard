@@ -1,6 +1,6 @@
 # Rencana 0.2 — CI + Rantai Pasok
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** setiap push dan PR menjalankan lint, typecheck, tes, scan secret, scan dependensi, cek lisensi terlarang, dan SBOM. Build gagal kalau ada pelanggaran.
 
@@ -9,6 +9,14 @@
 **Tech Stack:** GitHub Actions, pnpm, Gitleaks, OSV-Scanner, `license-checker-rseidelsohn` (atau `pnpm licenses list --json`), Syft (SBOM CycloneDX).
 
 **Spec:** BACKLOG E1-4; PRD §8 (lisensi terlarang), NFR-07; ADR-0003
+
+## Hasil eksekusi (1 Desember 2026)
+Selesai dan terverifikasi. Ada beberapa penyimpangan dari rencana:
+- **Node 22 LTS**, bukan 24, karena itu versi yang terpasang di mesin dev. `engines: ">=22.12 <25"`.
+- **TypeScript 6**, karena typescript-eslint belum mendukung TS 7.
+- **SeaweedFS** (Apache-2.0) menggantikan MinIO, karena image `minio/minio` tidak lagi tersedia publik. Port host tetap 9000, dan env diganti dari `VG_MINIO_PORT` menjadi `VG_S3_PORT`.
+- **Gitleaks, OSV-Scanner, dan Syft** dijalankan lewat image Docker yang versinya dipin, kalau binary-nya tidak terpasang (`scripts/gitleaks.sh`, `scripts/ci-local.sh`).
+- **Pre-commit** memakai `gitleaks git --staged`, karena `protect` sudah usang di v8.30.
 
 ## Global Constraints
 - Lisensi terlarang: `AGPL-*`, `Elastic-2.0` (ELv2). Kumpulan aturan Semgrep tidak boleh ada di repo.
@@ -33,7 +41,7 @@
 **Interfaces:**
 - Produces: `evaluateLicense(spdx: string): "allowed" | "forbidden" | "unknown"` dan CLI `node scripts/license-check.mjs` dengan kode keluar 1 kalau ada `forbidden`/`unknown`.
 
-- [ ] **Step 1: Tes gagal** dengan tabel kasus:
+- [x] **Step 1: Tes gagal** dengan tabel kasus:
   - `MIT` → allowed;
   - `Apache-2.0` → allowed;
   - `AGPL-3.0-only` → forbidden;
@@ -43,10 +51,10 @@
   - `(MIT AND AGPL-3.0)` → forbidden;
   - `UNKNOWN` → unknown;
   - `""` → unknown.
-- [ ] **Step 2:** jalankan tes, hasilnya FAIL.
-- [ ] **Step 3:** implementasi. Parse ekspresi SPDX dengan paket `spdx-expression-parse`. Untuk `OR`, hasilnya allowed kalau salah satu cabang allowed. Untuk `AND`, semua cabang wajib allowed. CLI membaca `pnpm licenses list --json --prod`.
-- [ ] **Step 4:** tes lulus, dan `node scripts/license-check.mjs` keluar dengan kode 0 di repo saat ini.
-- [ ] **Step 5: Commit** `ci: pemeriksa lisensi terlarang`.
+- [x] **Step 2:** jalankan tes, hasilnya FAIL.
+- [x] **Step 3:** implementasi. Parse ekspresi SPDX dengan paket `spdx-expression-parse`. Untuk `OR`, hasilnya allowed kalau salah satu cabang allowed. Untuk `AND`, semua cabang wajib allowed. CLI membaca `pnpm licenses list --json --prod`.
+- [x] **Step 4:** tes lulus, dan `node scripts/license-check.mjs` keluar dengan kode 0 di repo saat ini.
+- [x] **Step 5: Commit** `ci: pemeriksa lisensi terlarang`.
 
 ### Task 2: Workflow CI + `ci:local`
 
@@ -54,7 +62,7 @@
 - Create: `.github/workflows/ci.yml`, `scripts/ci-local.sh`
 - Modify: `package.json` (skrip `ci:local`)
 
-- [ ] **Step 1:** `ci.yml` berisi job `checks` (ubuntu-latest, Node dari `.nvmrc`, pnpm cache) dengan langkah berurutan:
+- [x] **Step 1:** `ci.yml` berisi job `checks` (ubuntu-latest, Node dari `.nvmrc`, pnpm cache) dengan langkah berurutan:
   1. `pnpm install --frozen-lockfile`;
   2. `pnpm lint`;
   3. `pnpm typecheck`;
@@ -65,6 +73,6 @@
   8. `syft . -o cyclonedx-json=sbom.json`, lalu unggah sebagai artifact.
 
   Tidak ada `continue-on-error`. `permissions: contents: read`.
-- [ ] **Step 2:** `scripts/ci-local.sh` menjalankan langkah 1–7 secara lokal dengan `set -euo pipefail`.
-- [ ] **Step 3: Verifikasi.** `pnpm ci:local` keluar dengan kode 0. Tambahkan sementara dependensi berlisensi AGPL, lalu `pnpm ci:local` harus gagal di langkah lisensi. Setelah itu hapus kembali dependensi tersebut.
-- [ ] **Step 4: Commit** `ci: workflow checks + ci:local`.
+- [x] **Step 2:** `scripts/ci-local.sh` menjalankan langkah 1–7 secara lokal dengan `set -euo pipefail`.
+- [x] **Step 3: Verifikasi.** `pnpm ci:local` keluar dengan kode 0. Tambahkan sementara dependensi berlisensi AGPL, lalu `pnpm ci:local` harus gagal di langkah lisensi. Setelah itu hapus kembali dependensi tersebut.
+- [x] **Step 4: Commit** `ci: workflow checks + ci:local`.
