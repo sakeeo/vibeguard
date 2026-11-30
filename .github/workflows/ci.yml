@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # gitleaks memindai seluruh riwayat
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Secret scan (seluruh riwayat)
+        run: bash scripts/gitleaks.sh git --redact --no-banner .
+
+      - name: Celah dependensi (OSV)
+        run: docker run --rm -v "$PWD":/repo:ro ghcr.io/google/osv-scanner:v2.7.1 scan --lockfile=/repo/pnpm-lock.yaml
+
+      - name: Lisensi
+        run: node scripts/license-check.mjs
+
+      - name: SBOM (CycloneDX)
+        run: docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/repo -w /repo anchore/syft:v1.57.2 dir:/repo -q -o cyclonedx-json=/repo/sbom.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.json

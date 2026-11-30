@@ -85,7 +85,7 @@ export function findViolations(report) {
     if (verdict === "allowed") continue;
     for (const pkg of pkgs) {
       if (pkg.name.startsWith("@vibeguard/")) continue;
-      for (const version of pkg.versions) out.push({ name: pkg.name, version, license, verdict });
+      for (const version of pkg.versions ?? [null]) out.push({ name: pkg.name, version, license, verdict });
     }
   }
   return out;
@@ -97,7 +97,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const violations = findViolations(report);
   if (violations.length > 0) {
     console.error("✖ Lisensi terlarang/tidak jelas (PRD §8):");
-    for (const v of violations) console.error(`  - ${v.name}@${v.version}: ${v.license} (${v.verdict})`);
+    for (const v of violations) console.error(`  - ${v.name}@${v.version ?? "lokal"}: ${v.license} (${v.verdict})`);
     process.exit(1);
   }
   const count = Object.values(report).reduce((n, pkgs) => n + pkgs.length, 0);
