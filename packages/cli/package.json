@@ -1,36 +1,66 @@
 {
   "name": "vibeguard",
   "version": "0.1.0",
-  "private": true,
+  "description": "Scanner keamanan lokal untuk aplikasi buatan AI (Supabase, Firebase, secret, webhook pembayaran, endpoint AI) — CLI, SARIF, dan MCP.",
+  "keywords": [
+    "security",
+    "scanner",
+    "supabase",
+    "firebase",
+    "sarif",
+    "mcp",
+    "vibe-coding",
+    "secrets",
+    "owasp"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://sakeeo.github.io/vibeguard/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sakeeo/vibeguard.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/sakeeo/vibeguard/issues"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "bin": {
+    "vibeguard": "./bin/vibeguard.mjs"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
   "exports": {
     ".": "./src/index.ts"
   },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "prepack": "node scripts/build.mjs && node scripts/copy-legal.mjs"
   },
-  "license": "Apache-2.0",
   "dependencies": {
+    "undici": "^8.14.0",
+    "playwright-core": "1.65.1"
+  },
+  "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "@vibeguard/collector": "workspace:*",
     "@vibeguard/core": "workspace:*",
     "@vibeguard/net": "workspace:*",
     "@vibeguard/rules": "workspace:*",
     "@vibeguard/scanner": "workspace:*",
-    "playwright-core": "1.65.1",
-    "undici": "^8.14.0",
+    "esbuild": "0.28.2",
     "zod": "4.6.7"
-  },
-  "bin": {
-    "vibeguard": "./bin/vibeguard.mjs"
-  },
-  "devDependencies": {
-    "esbuild": "0.28.2"
-  },
-  "files": [
-    "bin",
-    "dist",
-    "README.md"
-  ]
+  }
 }
