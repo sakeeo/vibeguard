@@ -84,3 +84,36 @@ describe("vibeguard CLI", () => {
     expect((await run(["version"])).out).toContain(`vibeguard ${pkg.version} `);
   });
 });
+
+describe("ui: menemukan dashboard", () => {
+  it("paket npm: dashboard/ standalone; clone repo: apps/web", async () => {
+    const { findDashboard } = await import("./ui.js");
+    const pkg = mkdtempSync(join(tmpdir(), "vg-ui-"));
+    mkdirSync(join(pkg, "dashboard", "apps", "web"), { recursive: true });
+    writeFileSync(join(pkg, "dashboard", "start.mjs"), "");
+    writeFileSync(join(pkg, "dashboard", "apps", "web", "server.js"), "");
+    mkdirSync(join(pkg, "dist"));
+    const npm = findDashboard(join(pkg, "dist"), false);
+    expect(npm?.mode).toBe("standalone");
+    expect(npm?.env["VIBEGUARD_STANDALONE_SERVER"]).toBe(join(pkg, "dashboard", "apps", "web", "server.js"));
+    expect(npm?.env["VIBEGUARD_CORPUS_DIR"]).toBe(join(pkg, "dashboard", "corpus"));
+    rmSync(pkg, { recursive: true, force: true });
+
+    const clone = mkdtempSync(join(tmpdir(), "vg-clone-"));
+    mkdirSync(join(clone, "apps", "web", "scripts"), { recursive: true });
+    writeFileSync(join(clone, "apps", "web", "scripts", "start.mjs"), "");
+    mkdirSync(join(clone, "packages", "cli", "dist"), { recursive: true });
+    const repo = findDashboard(join(clone, "packages", "cli", "dist"), true);
+    expect(repo?.mode).toBe("dev");
+    expect(repo?.launcher).toBe(join(clone, "apps", "web", "scripts", "start.mjs"));
+    rmSync(clone, { recursive: true, force: true });
+    expect(findDashboard(tmpdir(), false)).toBeNull();
+  });
+
+  it("Chromium belum ada → petunjuk install-browser, kode 3", async () => {
+    const { isBrowserMissing, BROWSER_HINT } = await import("./browser.js");
+    expect(isBrowserMissing(new Error("browserType.launch: Executable doesn't exist at /x"))).toBe(true);
+    expect(isBrowserMissing(new Error("ECONNRESET"))).toBe(false);
+    expect(BROWSER_HINT).toContain("install-browser");
+  });
+});

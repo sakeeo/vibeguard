@@ -33,6 +33,7 @@
   "files": [
     "bin",
     "dist",
+    "dashboard",
     "README.md",
     "LICENSE",
     "NOTICE"
@@ -47,11 +48,14 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "build": "node scripts/build.mjs",
-    "prepack": "node scripts/build.mjs && node scripts/copy-legal.mjs"
+    "prepack": "node scripts/build.mjs && node scripts/bundle-dashboard.mjs && node scripts/copy-legal.mjs",
+    "bundle-dashboard": "node scripts/bundle-dashboard.mjs"
   },
   "dependencies": {
     "undici": "^8.14.0",
-    "playwright-core": "1.65.1"
+    "playwright-core": "1.65.1",
+    "@napi-rs/keyring": "^2.1.2",
+    "better-sqlite3": "^13.2.0"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
@@ -61,6 +65,7 @@
     "@vibeguard/rules": "workspace:*",
     "@vibeguard/scanner": "workspace:*",
     "esbuild": "0.28.2",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "@vibeguard/supabase": "workspace:*"
   }
 }

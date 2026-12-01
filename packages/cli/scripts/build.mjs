@@ -11,7 +11,7 @@ await build({
   sourcemap: false,
   legalComments: "linked",
   // Modul berat/native tetap dari node_modules.
-  external: ["playwright-core", "undici", "better-sqlite3", "postgres"],
+  external: ["playwright-core", "undici", "better-sqlite3", "postgres", "@napi-rs/keyring"],
   banner: { js: "import { createRequire as __vgCreateRequire } from 'node:module'; const require = __vgCreateRequire(import.meta.url);" },
   logLevel: "warning",
 });

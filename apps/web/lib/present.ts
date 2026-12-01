@@ -25,6 +25,7 @@ export const STATUS_LABEL: Record<string, string> = {
 };
 export const ERROR_TEXT: Record<string, string> = {
   target_rejected: "Alamat ini mengarah ke jaringan internal/terlarang, jadi tidak dipindai (perlindungan SSRF).",
+  browser_missing: "Chromium untuk scan URL belum terpasang. Jalankan sekali di terminal: npx @muhammadlim/vibeguard install-browser, lalu pindai ulang.",
   scan_failed: "Situs tidak bisa dijangkau setelah beberapa percobaan. Periksa URL dan koneksi, lalu coba lagi.",
   unsupported_target: "Jenis target ini belum didukung di dashboard.",
   supabase_connection: "Tidak bisa terhubung ke database (kredensial ditolak atau server tidak terjangkau). Periksa connection string di Pengaturan.",

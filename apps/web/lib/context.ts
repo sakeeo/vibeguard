@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { launchBrowser, type BrowserHandle } from "@vibeguard/collector";
+import { launchBrowserDeferred, type BrowserHandle } from "@vibeguard/collector";
 import { openDb, type Db } from "@vibeguard/db";
 import { createSafeFetcher, type SafeFetcher } from "@vibeguard/net";
 import { createQueue, type Queue } from "@vibeguard/queue";
@@ -18,7 +18,8 @@ export interface AppContext {
   rules: WebRule[];
   secretKey: LocalKey;
   /** Status sandbox Chromium setelah worker menyala (T02). */
-  browserSandboxed?: boolean;
+  /** Handle browser bersama (status "missing" berubah setelah install-browser). */
+  browser?: { missing: boolean; sandboxed: boolean };
 }
 
 export function dataDir(): string {
@@ -36,20 +37,32 @@ export function getContext(): AppContext {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const dbFile = join(dir, "vibeguard.db");
   const db = openDb(dbFile);
-  const ctx: AppContext = { dataDir: dir, dbFile, db, queue: createQueue(db), fetcher: createSafeFetcher(), rules: webRules(), secretKey: loadLocalKey(dir) };
+  const secretKey = loadLocalKey(dir, process.env, {
+    audit: (action, scope) => {
+      try {
+        db.prepare("insert into audit_log (action, scope) values (?, ?)").run(action, JSON.stringify(scope));
+      } catch {
+        // audit_log yang gagal tidak boleh membuat dashboard gagal menyala
+      }
+    },
+  });
+  if (secretKey.warning) console.warn(`⚠️  ${secretKey.warning}`);
+  const ctx: AppContext = { dataDir: dir, dbFile, db, queue: createQueue(db), fetcher: createSafeFetcher(), rules: webRules(), secretKey };
   g[KEY] = ctx;
   return ctx;
 }
 
-let browserPromise: Promise<BrowserHandle> | undefined;
+let browserPromise: Promise<BrowserHandle & { missing: boolean }> | undefined;
 
 /** Nyalakan worker in-process (dipanggil sekali dari instrumentation). */
 export async function startBackground(): Promise<void> {
   const ctx = getContext();
-  browserPromise ??= launchBrowser();
+  browserPromise ??= launchBrowserDeferred();
   const browser = await browserPromise;
-  ctx.browserSandboxed = browser.sandboxed;
-  if (!browser.sandboxed) {
+  ctx.browser = browser;
+  if (browser.missing) {
+    console.warn("⚠️  Chromium belum terpasang: scan URL belum bisa dijalankan. Jalankan sekali: npx @muhammadlim/vibeguard install-browser");
+  } else if (!browser.sandboxed) {
     console.warn("⚠️  Sandbox Chromium tidak tersedia di sistem ini; halaman target dibuka tanpa sandbox. Lihat README (Keamanan: sandbox Chromium).");
   }
   // Repositori retire.js (library bercelah) dimuat di latar; gagal → aturan lain tetap jalan.

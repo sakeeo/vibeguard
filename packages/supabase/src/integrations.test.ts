@@ -9,7 +9,7 @@ beforeAll(async () => {
   pg = await startTestPostgres();
 });
 afterAll(() => pg?.stop());
-const key = { id: "k", key: randomBytes(32) };
+const key = { id: "env" as const, key: randomBytes(32) };
 
 describe("integrasi Supabase lokal", () => {
   it("describeConnection tidak memuat password", () => {

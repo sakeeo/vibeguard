@@ -48,7 +48,8 @@ export function materialize(text: string): string {
     .replace(/\{\{ANTHROPIC_KEY\}\}/g, () => `sk-ant-api03-${rand(90)}`)
     .replace(/\{\{SB_SECRET\}\}/g, () => ["sb", "secret", rand(32)].join("_"))
     .replace(/\{\{SB_PUBLISHABLE\}\}/g, () => ["sb", "publishable", rand(32)].join("_"))
-    .replace(/\{\{SERVICE_ROLE_JWT:([a-z0-9]+)\}\}/g, (_m, ref: string) => jwt({ iss: "supabase", ref, role: "service_role" }));
+    .replace(/\{\{SERVICE_ROLE_JWT:([a-z0-9]+)\}\}/g, (_m, ref: string) => jwt({ iss: "supabase", ref, role: "service_role" }))
+    .replace(/\{\{JWT:([a-z0-9]+)\}\}/g, (_m, ref: string) => jwt({ iss: "corpus", ref, role: "anon" }));
 }
 
 export function fixturePage(f: Fixture): CollectedPage {

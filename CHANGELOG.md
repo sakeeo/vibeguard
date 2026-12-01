@@ -2,6 +2,16 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [Belum dirilis] — v0.2
+### Ditambahkan
+- `npx @muhammadlim/vibeguard ui` menyalakan dashboard langsung dari paket npm (Next standalone dibundel, 6 MB, batas 80 MB). Uji asap tarball di CI memeriksa token, Host, Origin, SSRF, dan contoh laporan.
+- `vibeguard install-browser` mengunduh Chromium dengan versi playwright-core yang sama; `ui` tetap menyala dan scan URL memberi pesan jelas bila Chromium belum ada.
+- `vibeguard doctor`: sumber kunci (env/keychain/file), ketersediaan keychain, Chromium, versi, dan izin folder data.
+- `vibeguard corpus record` + `vibeguard corpus validate`: perekam kasus nyata dengan penyamaran domain, secret, dan email, plus metadata wajib (ADR-0019).
+
+### Keamanan
+- Kunci AES-256 disimpan di keychain OS (macOS Keychain, Windows Credential Manager, Linux Secret Service) lewat `@napi-rs/keyring`. Kunci lama di `secret.key` dimigrasi otomatis, diverifikasi dengan membacanya kembali, lalu file dihapus dan dicatat sebagai `key.migrated` di `audit_log`. Tanpa keychain, alat tetap jalan dengan fallback file + peringatan di Pengaturan dan `doctor`.
+
 ## [0.1.3] — 2026-12-01
 ### Keamanan
 - Rilis kini diterbitkan lewat npm Trusted Publishing (OIDC dari GitHub Actions), tanpa token npm tersimpan.

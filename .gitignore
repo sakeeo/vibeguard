@@ -17,3 +17,5 @@ vibeguard-self.*
 packages/cli/LICENSE
 packages/cli/NOTICE
 *.tgz
+packages/cli/dashboard/
+packages/cli/.build-data/

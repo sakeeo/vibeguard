@@ -160,6 +160,17 @@ describe("pipeline scan pasif end-to-end", () => {
     expect(db.prepare("select count(*) n from scans").get()).toEqual({ n: 0 });
   });
 
+  it("Chromium belum terpasang → gagal dengan kode browser_missing, tanpa retry", async () => {
+    const f = fetcher();
+    const { BrowserMissingError } = await import("@vibeguard/collector");
+    const noBrowser = { sandboxed: false, close: async () => undefined, browser: { newContext: async () => { throw new BrowserMissingError(); } } } as unknown as typeof browser;
+    stopWorker = startWorker({ db, queue, browser: noBrowser, fetcher: f, rules: [secretRule] }).stop;
+    const scanId = await createScan(db, queue, { url: `http://app.example:${port}/`, consent: true, validate: f.validate });
+    expect(await waitStatus(scanId)).toBe("failed");
+    expect(db.prepare("select error_code from scans where id = ?").get(scanId)).toEqual({ error_code: "browser_missing" });
+    expect(db.prepare("select attempts from jobs").get()).toEqual({ attempts: 1 });
+  });
+
   it("host mengarah ke alamat internal saat scan → gagal dengan kode, tanpa retry", async () => {
     const f = fetcher("10.0.0.1"); // resolve ke IP privat → ditolak di lookup
     stopWorker = startWorker({ db, queue, browser, fetcher: f, rules: [secretRule] }).stop;

@@ -1,6 +1,9 @@
 export {
   collectPage,
   launchBrowser,
+  launchBrowserDeferred,
+  BrowserMissingError,
+  isBrowserMissingError,
   sandboxModeFromEnv,
   type SandboxMode,
   parseCookieFlags,

@@ -32,11 +32,39 @@ export default function Settings() {
 
       <h2>Browser pemindai</h2>
       <div className="card">
-        <p>
-          Sandbox Chromium:{" "}
-          {ctx.browserSandboxed === undefined ? "belum dijalankan" : ctx.browserSandboxed ? "aktif" : "tidak tersedia di sistem ini"}
-        </p>
+        {ctx.browser?.missing ? (
+          <p className="warn">
+            Chromium belum terpasang, jadi scan URL belum bisa dijalankan. Jalankan sekali di terminal: <code>npx @muhammadlim/vibeguard install-browser</code> (di Linux tambahkan <code>--with-deps</code> bila pustaka sistem belum ada). Tidak perlu restart.
+          </p>
+        ) : (
+          <p>
+            Sandbox Chromium:{" "}
+            {ctx.browser === undefined ? "belum dijalankan" : ctx.browser.sandboxed ? "aktif" : "tidak tersedia di sistem ini"}
+          </p>
+        )}
         <p className="muted">Sandbox adalah lapisan tambahan bila halaman target memuat exploit browser. Semua request browser tetap lewat filter anti-SSRF. Paksa dengan <code>VIBEGUARD_CHROMIUM_SANDBOX=1</code> (gagal bila tidak didukung).</p>
+      </div>
+
+      <h2>Kunci enkripsi</h2>
+      <div className="card">
+        <p>
+          Sumber kunci:{" "}
+          <span className="mono">
+            {ctx.secretKey.id === "keychain"
+              ? "keychain OS"
+              : ctx.secretKey.id === "env"
+                ? "variabel lingkungan VIBEGUARD_SECRET_KEY"
+                : "file secret.key"}
+          </span>
+        </p>
+        {ctx.secretKey.warning ? (
+          <p className="warn">{ctx.secretKey.warning}</p>
+        ) : (
+          <p className="muted">Kunci terpisah dari data, jadi menyalin folder data tidak membawa kuncinya. Kredensial Supabase tetap terenkripsi AES-256-GCM.</p>
+        )}
+        {ctx.secretKey.id !== "keychain" && ctx.secretKey.id !== "env" ? (
+          <p className="muted">Di Linux, pasang GNOME Keyring atau KWallet agar kunci otomatis dipindah ke Secret Service saat dashboard dinyalakan berikutnya.</p>
+        ) : null}
       </div>
 
       <h2>Data</h2>

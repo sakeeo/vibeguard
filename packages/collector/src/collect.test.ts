@@ -2,7 +2,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { createSafeFetcher, DomainRateLimiter } from "@vibeguard/net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { collectPage, launchBrowser, type BrowserHandle } from "./collect.js";
+import { BrowserMissingError, collectPage, launchBrowser, launchBrowserDeferred, type BrowserHandle } from "./collect.js";
 
 // Server uji 127.0.0.1; host "app.example" di-resolve ke sana lewat resolver tiruan dan
 // diizinkan hanya lewat celah khusus tes di safe fetcher.
@@ -73,6 +73,30 @@ describe("launchBrowser (T02 sandbox)", () => {
     expect(sandboxModeFromEnv({ VIBEGUARD_CHROMIUM_SANDBOX: "1" } as NodeJS.ProcessEnv)).toBe("on");
     expect(sandboxModeFromEnv({ VIBEGUARD_CHROMIUM_SANDBOX: "0" } as NodeJS.ProcessEnv)).toBe("off");
     expect(sandboxModeFromEnv({} as NodeJS.ProcessEnv)).toBe("auto");
+  });
+});
+
+describe("launchBrowserDeferred (Chromium belum terpasang)", () => {
+  const missing = async (): Promise<BrowserHandle> => {
+    throw new Error("browserType.launch: Executable doesn't exist at /x/chrome-headless-shell");
+  };
+  it("dashboard tetap jalan; scan URL gagal dengan BrowserMissingError", async () => {
+    const h = await launchBrowserDeferred("off", missing);
+    expect(h.missing).toBe(true);
+    await expect(h.browser.newContext()).rejects.toBeInstanceOf(BrowserMissingError);
+    await h.close();
+  });
+  it("setelah install-browser, peluncuran berikutnya berhasil tanpa restart", async () => {
+    let installed = false;
+    const h = await launchBrowserDeferred("off", (m) => (installed ? launchBrowser(m) : missing()));
+    installed = true;
+    const ctx = await h.browser.newContext();
+    expect(h.missing).toBe(false);
+    await ctx.close();
+    await h.close();
+  });
+  it("galat lain tidak disamarkan", async () => {
+    await expect(launchBrowserDeferred("off", async () => { throw new Error("boom"); })).rejects.toThrow("boom");
   });
 });
 

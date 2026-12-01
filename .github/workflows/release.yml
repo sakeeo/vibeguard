@@ -37,12 +37,8 @@ jobs:
         working-directory: packages/cli
         run: pnpm pack
 
-      - name: Uji tarball di folder kosong
-        run: |
-          TGZ=$(ls "$PWD"/packages/cli/muhammadlim-vibeguard-*.tgz)
-          D=$(mktemp -d) && cd "$D" && npm init -y >/dev/null && npm install --no-audit --no-fund "$TGZ"
-          npx vibeguard version | grep -F "vibeguard ${GITHUB_REF_NAME#v} "
-          npx vibeguard scan . --offline --fail-on none
+      - name: Uji tarball di folder kosong (CLI + dashboard)
+        run: bash scripts/smoke-tarball.sh packages/cli/muhammadlim-vibeguard-*.tgz "${GITHUB_REF_NAME#v}"
 
       - name: npm terbaru (Trusted Publishing butuh npm ≥ 11.5)
         run: npm install -g npm@latest

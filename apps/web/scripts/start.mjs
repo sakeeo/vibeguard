@@ -8,9 +8,11 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Muat .env dari root repo (pengaturan LLM dll.). Variabel yang sudah ada di environment tidak ditimpa.
-const rootEnv = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", ".env");
-if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
+// Muat .env dari root repo (pengaturan LLM dll.) hanya bila berjalan dari clone repo.
+// Variabel yang sudah ada di environment tidak ditimpa.
+const scriptDir = dirname(fileURLToPath(import.meta.url));
+const rootEnv = join(scriptDir, "..", "..", "..", ".env");
+if (existsSync(join(scriptDir, "..", "..", "..", "pnpm-workspace.yaml")) && existsSync(rootEnv)) process.loadEnvFile(rootEnv);
 
 // T31: file baru (database, cache, laporan) hanya untuk pemilik.
 process.umask(0o077);
@@ -25,6 +27,9 @@ const host = opt("host", process.env.VIBEGUARD_HOST || "127.0.0.1");
 const port = Number(opt("port", process.env.VIBEGUARD_PORT || 4317));
 const dataDir = process.env.VIBEGUARD_DATA_DIR || join(homedir(), ".vibeguard");
 mkdirSync(dataDir, { recursive: true, mode: 0o700 });
+// Dari paket npm tidak ada root repo: pengaturan (mis. LLM_*) bisa ditaruh di <folder data>/.env.
+const dataEnv = join(dataDir, ".env");
+if (existsSync(dataEnv)) process.loadEnvFile(dataEnv);
 
 const tokenFile = join(dataDir, "local-token");
 if (!existsSync(tokenFile)) writeFileSync(tokenFile, randomBytes(32).toString("hex"), { mode: 0o600 });

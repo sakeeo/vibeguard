@@ -1,4 +1,4 @@
-import { collectPage, type BrowserHandle, type CollectedPage } from "@vibeguard/collector";
+import { collectPage, isBrowserMissingError, type BrowserHandle, type CollectedPage } from "@vibeguard/collector";
 import { computeScore } from "@vibeguard/core";
 import { purgeExpired, type Db } from "@vibeguard/db";
 import { isTargetRejected, type SafeFetcher } from "@vibeguard/net";
@@ -101,6 +101,7 @@ async function scanUrl(target: string, deps: WorkerDeps, signal?: AbortSignal): 
     page = await collectPage(target, { browser: deps.browser, fetcher: deps.fetcher });
   } catch (err) {
     if (isTargetRejected(err)) throw new NonRetryableScanError("target_rejected");
+    if (isBrowserMissingError(err)) throw new NonRetryableScanError("browser_missing");
     throw err; // galat jaringan sementara → dicoba ulang oleh antrian
   }
   if (signal?.aborted) throw new Error("dibatalkan");

@@ -65,6 +65,58 @@ export async function launchBrowser(mode: SandboxMode = sandboxModeFromEnv()): P
   return { browser, sandboxed: false, close: () => browser.close() };
 }
 
+/** Chromium belum diunduh (`vibeguard install-browser`). Bukan galat jaringan: jangan dicoba ulang. */
+export class BrowserMissingError extends Error {
+  override name = "BrowserMissingError";
+  constructor(cause?: unknown) {
+    super("Chromium belum terpasang. Jalankan: npx @muhammadlim/vibeguard install-browser", { cause });
+  }
+}
+
+export function isBrowserMissingError(err: unknown): boolean {
+  if ((err as Error)?.name === "BrowserMissingError") return true;
+  return /Executable doesn't exist/i.test(String((err as Error)?.message ?? ""));
+}
+
+/**
+ * Seperti launchBrowser, tetapi bila Chromium belum terpasang dashboard tetap menyala:
+ * handle menunda peluncuran sampai scan URL pertama (sehingga `install-browser` bisa dijalankan
+ * tanpa restart), dan scan URL gagal dengan BrowserMissingError selama Chromium belum ada.
+ */
+export async function launchBrowserDeferred(
+  mode: SandboxMode = sandboxModeFromEnv(),
+  launch: (mode: SandboxMode) => Promise<BrowserHandle> = launchBrowser,
+): Promise<BrowserHandle & { missing: boolean }> {
+  try {
+    return { ...(await launch(mode)), missing: false };
+  } catch (err) {
+    if (!isBrowserMissingError(err)) throw err;
+  }
+  let real: BrowserHandle | undefined;
+  const handle: BrowserHandle & { missing: boolean } = {
+    sandboxed: false,
+    missing: true,
+    browser: {
+      newContext: async (...args: Parameters<Browser["newContext"]>) => {
+        if (!real) {
+          try {
+            real = await launch(mode);
+          } catch (err) {
+            throw isBrowserMissingError(err) ? new BrowserMissingError(err) : err;
+          }
+          handle.sandboxed = real.sandboxed;
+          handle.missing = false;
+        }
+        return real.browser.newContext(...args);
+      },
+    } as unknown as Browser,
+    close: async () => {
+      await real?.close();
+    },
+  };
+  return handle;
+}
+
 export function sandboxModeFromEnv(env: NodeJS.ProcessEnv = process.env): SandboxMode {
   const v = env["VIBEGUARD_CHROMIUM_SANDBOX"];
   return v === "1" ? "on" : v === "0" ? "off" : "auto";

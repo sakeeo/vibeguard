@@ -40,7 +40,8 @@ Bukti merujuk ke file tes yang dijalankan CI di setiap push. Uji manual dicatat 
 | T28 | CSRF ke API lokal | ✅ | Token lokal di cookie HttpOnly SameSite=Strict + cek `Origin` untuk aksi | `guard.test.ts` ("POST wajib Origin yang sama"); manual: 403 di server dan container |
 | T29 | DNS rebinding ke localhost | ✅ | Allowlist `Host` (127.0.0.1/localhost/[::1] + port) | `guard.test.ts`; manual: 421 di server dan container |
 | T30 | Dashboard terbuka di jaringan (`--host 0.0.0.0`) | ✅ | Peringatan keras, token tetap wajib, default 127.0.0.1; Docker dipetakan ke 127.0.0.1 | `apps/web/scripts/start.mjs`; manual: log container |
-| T31 | File `~/.vibeguard/` dibaca pengguna lain | ✅ | Folder 0700; database/WAL/SHM, token, dan kunci 0600; launcher `umask 077` | `db.test.ts` ("berizin 0600 (T31) walau umask longgar"); manual: `stat` pada folder data |
+| T31 | File `~/.vibeguard/` dibaca pengguna lain | ✅ | Folder 0700; database/WAL/SHM dan token 0600; launcher `umask 077`; kunci AES di keychain OS, bukan di folder data (ADR-0018). File `secret.key` hanya fallback dengan peringatan | `db.test.ts` ("berizin 0600 (T31) walau umask longgar"); `crypto.test.ts` (keychain, migrasi, fallback); manual: `stat` pada folder data dan `vibeguard doctor` |
+| T34 | Perekam korpus membocorkan nilai asli ke repo | ⚠️ | Domain diganti `*.corpus.test`, secret/email disamarkan, `corpus validate` menolak sisa nilai sensitif, Gitleaks pre-commit. **Sisa risiko:** penyamaran bergantung pada pola yang dikenal | `corpus.test.ts`; `vibeguard corpus validate` di CI |
 | T32 | Fork menghapus kontrol etika | ⚠️ | Tidak bisa dicegah secara teknis; kebijakan di README/SECURITY, User-Agent jujur | Dokumen |
 | T33 | Paket/binary dimodifikasi saat instalasi | ⚠️ | Provenance di workflow rilis; Chromium diunduh oleh Playwright resmi | `release.yml`. **Sisa risiko:** belum ada rilis npm pertama untuk diverifikasi |
 

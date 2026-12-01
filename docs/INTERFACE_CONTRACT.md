@@ -138,9 +138,12 @@ Semua kanal memakai **satu skema temuan**: web, API, CLI, MCP, SARIF, dan PDF. S
 | Perintah | Fungsi |
 | :--- | :--- |
 | `scan [path]` | Memindai repo lokal. Default `path` adalah `.`. |
-| `scan-url <url>` | Meminta scan pasif ke server. Butuh akun. |
-| `login` | Login lewat *device flow* di browser, lalu menyimpan token di keychain OS. |
-| `logout` | Menghapus token lokal. |
+| `scan-url <url> --i-own-this` | Scan pasif URL milik sendiri lewat Chromium lokal. |
+| `ui [--port N] [--host H]` | Menyalakan dashboard lokal (termasuk dari paket npm). |
+| `install-browser [--with-deps]` | Mengunduh Chromium untuk scan URL. |
+| `doctor` | Menampilkan sumber kunci, Chromium, versi, dan izin folder data. Kode keluar 1 bila ada yang perlu diperbaiki. |
+| `corpus record <url> --name … --source S1\|S2\|S3 --origin … --labelled-by … --i-own-this` | Merekam scan menjadi fixture tersamar + metadata (ADR-0019). |
+| `corpus validate [dir]` | Memeriksa metadata wajib dan memastikan tidak ada nilai sensitif yang lolos. |
 | `rules list` | Menampilkan daftar aturan dan versinya. |
 | `version` | Menampilkan versi CLI, versi aturan, dan versi tiap alat. |
 
