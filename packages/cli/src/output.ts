@@ -1,7 +1,9 @@
 import { buildSarif, newId, type Finding, type ScanResult } from "@vibeguard/core";
 import type { ToolRun } from "@vibeguard/scanner";
+import { createRequire } from "node:module";
 
-export const VERSION = "0.1.0";
+/** Satu sumber kebenaran: package.json (src/ dan dist/ sama-sama satu tingkat di bawahnya). */
+export const VERSION: string = (createRequire(import.meta.url)("../package.json") as { version: string }).version;
 
 export interface EngineSummary {
   targetType: "repo" | "url";

@@ -80,6 +80,7 @@ describe("vibeguard CLI", () => {
     const rules = await run(["rules", "list"]);
     expect(rules.code).toBe(0);
     expect(rules.out).toContain("VG-SUPA-001");
-    expect((await run(["version"])).out).toMatch(/vibeguard \d+\.\d+\.\d+/);
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+    expect((await run(["version"])).out).toContain(`vibeguard ${pkg.version} `);
   });
 });

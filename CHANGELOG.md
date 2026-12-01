@@ -2,6 +2,10 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [0.1.2] — 2026-12-01
+### Diperbaiki
+- `vibeguard version` dan SARIF `toolVersion` kini membaca versi dari `package.json` (0.1.1 masih mencetak 0.1.0). Workflow rilis memeriksa kecocokannya.
+
 ## [0.1.1] — 2026-12-01
 Rilis pertama di npm sebagai **`@muhammadlim/vibeguard`** (nama `vibeguard` ditolak npm karena terlalu mirip `vibe-guard`). Perintah CLI tetap `vibeguard`. Tag `v0.1.0` tidak pernah terbit di npm.
 
