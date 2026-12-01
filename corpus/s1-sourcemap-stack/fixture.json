@@ -1,0 +1,118 @@
+{
+  "description": "Kasus S1 direkam 2026-12-01; label menunggu peninjauan manusia.",
+  "page": {
+    "url": "https://s1-sourcemap-stack.corpus.test/",
+    "status": 200,
+    "headers": {
+      "x-powered-by": "Express",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Tue, 01 Dec 2026 14:12:18 GMT",
+      "connection": "keep-alive",
+      "keep-alive": "timeout=5",
+      "transfer-encoding": "chunked"
+    },
+    "html": "<!doctype html>\n<html lang=\"id\">\n<head><meta charset=\"utf-8\"><title>Jadwal Posyandu</title><script type=\"module\" crossorigin src=\"/assets/index-4f2a9c1e.js\"></script></head>\n<body><div id=\"root\"></div></body>\n</html>\n",
+    "scripts": [
+      {
+        "url": "https://s1-sourcemap-stack.corpus.test/assets/index-4f2a9c1e.js",
+        "content": "const e=document.getElementById(\"root\");async function t(){const n=await fetch(\"/api/jadwal\");if(!n.ok){e.textContent=\"Gagal memuat jadwal\";return}const a=await n.json();e.innerHTML=a.map(o=>`<li>${o.tanggal} — ${o.lokasi}</li>`).join(\"\")}t();\n//# sourceMappingURL=index-4f2a9c1e.js.map\n"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {
+    "GET https://s1-sourcemap-stack.corpus.test/.env": {
+      "status": 404,
+      "headers": {
+        "x-powered-by": "Express",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Tue, 01 Dec 2026 14:12:18 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><title>Error</title></head>\n<body>\n<pre>NotFoundError: Not Found<br> &nbsp; &nbsp;at /app/server.js:41:15<br> &nbsp; &nbsp;at Layer.handle [as handle_request] (/app/node_modules/express/lib/router/layer.js:95:5)<br> &nbsp; &nbsp;at trim_prefix (/app/node_modules/express/lib/router/index.js:328:13)<br> &nbsp; &nbsp;at Function.process_params (/app/node_modules/express/lib/router/index.js:346:12)<br> &nbsp; &nbsp;at next (/app/node_modules/express/lib/router/index.js:280:10)</pre>\n</body>\n</html>\n"
+    },
+    "GET https://s1-sourcemap-stack.corpus.test/.git/config": {
+      "status": 404,
+      "headers": {
+        "x-powered-by": "Express",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Tue, 01 Dec 2026 14:12:18 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><title>Error</title></head>\n<body>\n<pre>NotFoundError: Not Found<br> &nbsp; &nbsp;at /app/server.js:41:15<br> &nbsp; &nbsp;at Layer.handle [as handle_request] (/app/node_modules/express/lib/router/layer.js:95:5)<br> &nbsp; &nbsp;at trim_prefix (/app/node_modules/express/lib/router/index.js:328:13)<br> &nbsp; &nbsp;at Function.process_params (/app/node_modules/express/lib/router/index.js:346:12)<br> &nbsp; &nbsp;at next (/app/node_modules/express/lib/router/index.js:280:10)</pre>\n</body>\n</html>\n"
+    },
+    "GET https://s1-sourcemap-stack.corpus.test/": {
+      "status": 200,
+      "headers": {
+        "x-powered-by": "Express",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Tue, 01 Dec 2026 14:12:18 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "<!doctype html>\n<html lang=\"id\">\n<head><meta charset=\"utf-8\"><title>Jadwal Posyandu</title><script type=\"module\" crossorigin src=\"/assets/index-4f2a9c1e.js\"></script></head>\n<body><div id=\"root\"></div></body>\n</html>\n"
+    },
+    "GET https://s1-sourcemap-stack.corpus.test/api/jadwal": {
+      "status": 404,
+      "headers": {
+        "x-powered-by": "Express",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Tue, 01 Dec 2026 14:12:18 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><title>Error</title></head>\n<body>\n<pre>NotFoundError: Not Found<br> &nbsp; &nbsp;at /app/server.js:41:15<br> &nbsp; &nbsp;at Layer.handle [as handle_request] (/app/node_modules/express/lib/router/layer.js:95:5)<br> &nbsp; &nbsp;at trim_prefix (/app/node_modules/express/lib/router/index.js:328:13)<br> &nbsp; &nbsp;at Function.process_params (/app/node_modules/express/lib/router/index.js:346:12)<br> &nbsp; &nbsp;at next (/app/node_modules/express/lib/router/index.js:280:10)</pre>\n</body>\n</html>\n"
+    },
+    "GET https://s1-sourcemap-stack.corpus.test/assets/index-4f2a9c1e.js.map": {
+      "status": 200,
+      "headers": {
+        "x-powered-by": "Express",
+        "content-type": "application/json",
+        "date": "Tue, 01 Dec 2026 14:12:18 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "{\"version\": 3, \"file\": \"index-4f2a9c1e.js\", \"sources\": [\"../../src/main.ts\"], \"sourcesContent\": [\"import { useEffect } from \\\"react\\\";\\n\\n// Ambil jadwal posyandu dari API internal.\\nexport async function loadJadwal(root: HTMLElement) {\\n  const res = await fetch(\\\"/api/jadwal\\\");\\n  if (!res.ok) {\\n    root.textContent = \\\"Gagal memuat jadwal\\\";\\n    return;\\n  }\\n  const rows: { tanggal: string; lokasi: string }[] = await res.json();\\n  root.innerHTML = rows.map((r) => `<li>${r.tanggal} \\u2014 ${r.lokasi}</li>`).join(\\\"\\\");\\n}\\n\"], \"names\": [], \"mappings\": \"AAGA,MAAM,EAAO\"}"
+    },
+    "re:^GET https://s1-sourcemap-stack\\.corpus\\.test/vibeguard-404-": {
+      "status": 404,
+      "headers": {
+        "x-powered-by": "Express",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Tue, 01 Dec 2026 14:12:18 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><title>Error</title></head>\n<body>\n<pre>NotFoundError: Not Found<br> &nbsp; &nbsp;at /app/server.js:41:15<br> &nbsp; &nbsp;at Layer.handle [as handle_request] (/app/node_modules/express/lib/router/layer.js:95:5)<br> &nbsp; &nbsp;at trim_prefix (/app/node_modules/express/lib/router/index.js:328:13)<br> &nbsp; &nbsp;at Function.process_params (/app/node_modules/express/lib/router/index.js:346:12)<br> &nbsp; &nbsp;at next (/app/node_modules/express/lib/router/index.js:280:10)</pre>\n</body>\n</html>\n"
+    }
+  },
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-HDR-003",
+        "severity": "medium"
+      },
+      {
+        "ruleId": "VG-ERR-001",
+        "severity": "medium"
+      },
+      {
+        "ruleId": "VG-HDR-001"
+      }
+    ],
+    "absent": [
+      "VG-SEC-003",
+      "VG-AI-002",
+      "VG-SUPA-005",
+      "VG-SEC-001"
+    ]
+  }
+}

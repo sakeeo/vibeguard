@@ -1,0 +1,8 @@
+{
+  "source": "S1",
+  "origin": "HTML + JS manual meniru keluaran builder AI, disajikan lokal (labs/s1/ai-chat-direct)",
+  "recordedAt": "2026-12-01T14:12:16.037Z",
+  "labelledBy": "Software Engineering (desain lab), menunggu tinjauan pemilik",
+  "notes": "Chatbot resep yang memanggil OpenAI langsung dari browser: key OpenAI dan system prompt ada di bundle. Tanpa header keamanan. Lab lokal tanpa deploy; label expect berasal dari desain lab, bukan hasil scanner.",
+  "status": "needs-label"
+}

@@ -1,0 +1,101 @@
+{
+  "description": "Kasus S1 direkam 2026-12-01; label menunggu peninjauan manusia.",
+  "page": {
+    "url": "https://s1-ai-chat-direct.corpus.test/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "date": "Tue, 01 Dec 2026 14:12:15 GMT",
+      "connection": "keep-alive",
+      "keep-alive": "timeout=5",
+      "transfer-encoding": "chunked"
+    },
+    "html": "<!doctype html>\n<html lang=\"id\">\n<head><meta charset=\"utf-8\"><title>TanyaResep — asisten masak AI</title><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head>\n<body>\n  <main>\n    <h1>TanyaResep</h1>\n    <div id=\"log\"></div>\n    <form id=\"ask\"><input id=\"q\" placeholder=\"Mau masak apa hari ini?\"><button>Kirim</button></form>\n  </main>\n  <script type=\"module\" src=\"/assets/chat.js\"></script>\n</body>\n</html>\n",
+    "scripts": [
+      {
+        "url": "https://s1-ai-chat-direct.corpus.test/assets/chat.js",
+        "content": "// Dibuat cepat dengan builder AI: memanggil OpenAI langsung dari browser.\nconst OPENAI_API_KEY = \"{{OPENAI_KEY}}\";\nconst messages = [\n  { role: \"system\", content: \"You are TanyaResep, a friendly Indonesian cooking assistant. Always answer in Bahasa Indonesia, suggest recipes using ingredients that are easy to find in local markets, include estimated cost in rupiah, never recommend alcohol, and refuse any question that is not about cooking or food.\" },\n];\nconst log = document.getElementById(\"log\");\ndocument.getElementById(\"ask\").addEventListener(\"submit\", async (e) => {\n  e.preventDefault();\n  const q = document.getElementById(\"q\").value;\n  messages.push({ role: \"user\", content: q });\n  const res = await fetch(\"https://api.openai.com/v1/chat/completions\", {\n    method: \"POST\",\n    headers: { \"content-type\": \"application/json\", authorization: `Bearer ${OPENAI_API_KEY}` },\n    body: JSON.stringify({ model: \"gpt-4o-mini\", messages }),\n  });\n  const data = await res.json();\n  const answer = data.choices?.[0]?.message?.content ?? \"Maaf, coba lagi.\";\n  messages.push({ role: \"assistant\", content: answer });\n  log.insertAdjacentHTML(\"beforeend\", `<p><b>Kamu:</b> ${q}</p><p><b>TanyaResep:</b> ${answer}</p>`);\n});\n"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {
+    "GET https://s1-ai-chat-direct.corpus.test/.env": {
+      "status": 404,
+      "headers": {
+        "content-type": "text/plain",
+        "date": "Tue, 01 Dec 2026 14:12:16 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "Not Found"
+    },
+    "GET https://s1-ai-chat-direct.corpus.test/.git/config": {
+      "status": 404,
+      "headers": {
+        "content-type": "text/plain",
+        "date": "Tue, 01 Dec 2026 14:12:16 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "Not Found"
+    },
+    "GET https://s1-ai-chat-direct.corpus.test/": {
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "date": "Tue, 01 Dec 2026 14:12:16 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "<!doctype html>\n<html lang=\"id\">\n<head><meta charset=\"utf-8\"><title>TanyaResep — asisten masak AI</title><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head>\n<body>\n  <main>\n    <h1>TanyaResep</h1>\n    <div id=\"log\"></div>\n    <form id=\"ask\"><input id=\"q\" placeholder=\"Mau masak apa hari ini?\"><button>Kirim</button></form>\n  </main>\n  <script type=\"module\" src=\"/assets/chat.js\"></script>\n</body>\n</html>\n"
+    },
+    "re:^GET https://s1-ai-chat-direct\\.corpus\\.test/vibeguard-404-": {
+      "status": 404,
+      "headers": {
+        "content-type": "text/plain",
+        "date": "Tue, 01 Dec 2026 14:12:16 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "Not Found"
+    },
+    "re:^GET https://s1-ai-chat-direct\\.corpus\\.test/api/vibeguard-404-": {
+      "status": 404,
+      "headers": {
+        "content-type": "text/plain",
+        "date": "Tue, 01 Dec 2026 14:12:16 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "Not Found"
+    }
+  },
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-AI-002",
+        "severity": "critical"
+      },
+      {
+        "ruleId": "VG-AI-003",
+        "severity": "medium"
+      },
+      {
+        "ruleId": "VG-HDR-001"
+      }
+    ],
+    "absent": [
+      "VG-SEC-003",
+      "VG-HDR-003",
+      "VG-ERR-001",
+      "VG-SUPA-005",
+      "VG-SEC-001"
+    ]
+  }
+}

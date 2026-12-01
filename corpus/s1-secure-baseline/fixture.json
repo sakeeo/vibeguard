@@ -1,0 +1,128 @@
+{
+  "description": "Kasus S1 direkam 2026-12-01; label menunggu peninjauan manusia.",
+  "page": {
+    "url": "https://s1-secure-baseline.corpus.test/",
+    "status": 200,
+    "headers": {
+      "content-security-policy": "default-src 'self'; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'; base-uri 'none'",
+      "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "referrer-policy": "no-referrer",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Tue, 01 Dec 2026 14:12:17 GMT",
+      "connection": "keep-alive",
+      "keep-alive": "timeout=5",
+      "transfer-encoding": "chunked"
+    },
+    "html": "<!doctype html>\n<html lang=\"id\">\n<head><meta charset=\"utf-8\"><title>Catatan Belajar — masuk</title></head>\n<body>\n  <h1>Catatan Belajar</h1>\n  <form id=\"login\"><input id=\"email\" type=\"email\" placeholder=\"Email\"><button>Kirim link masuk</button></form>\n  <script type=\"module\" src=\"/assets/app.js\"></script>\n</body>\n</html>\n",
+    "scripts": [
+      {
+        "url": "https://s1-secure-baseline.corpus.test/assets/app.js",
+        "content": "// Hanya key publik di browser: Supabase publishable, Firebase apiKey (Analytics), Stripe publishable.\nconst SUPABASE_URL = \"https://corpusref00000000000.supabase.co\";\nconst SUPABASE_PUBLISHABLE_KEY = \"{{SB_PUBLISHABLE}}\";\nconst firebaseConfig = { apiKey: \"AIzaSyD-publik-lab-000000000\", authDomain: \"corpus-project.firebaseapp.com\", appId: \"1:000000000000:web:lab\" };\nconst STRIPE_PUBLISHABLE_KEY = \"pk_test_LabPublishableCatatanBelajar000000\";\n\ndocument.getElementById(\"login\").addEventListener(\"submit\", async (e) => {\n  e.preventDefault();\n  const email = document.getElementById(\"email\").value;\n  await fetch(`${SUPABASE_URL}/auth/v1/otp`, {\n    method: \"POST\",\n    headers: { apikey: SUPABASE_PUBLISHABLE_KEY, \"content-type\": \"application/json\" },\n    body: JSON.stringify({ email }),\n  });\n  document.body.dataset.sent = \"1\";\n});\nconsole.debug(\"config\", { firebaseConfig, STRIPE_PUBLISHABLE_KEY });\n"
+      }
+    ],
+    "setCookies": [
+      "sb-session=redacted; Secure; HttpOnly; SameSite=lax"
+    ]
+  },
+  "network": {
+    "GET https://s1-secure-baseline.corpus.test/.env": {
+      "status": 404,
+      "headers": {
+        "content-security-policy": "default-src 'self'; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'; base-uri 'none'",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "no-referrer",
+        "content-type": "text/plain",
+        "date": "Tue, 01 Dec 2026 14:12:17 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "Not found"
+    },
+    "GET https://s1-secure-baseline.corpus.test/.git/config": {
+      "status": 404,
+      "headers": {
+        "content-security-policy": "default-src 'self'; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'; base-uri 'none'",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "no-referrer",
+        "content-type": "text/plain",
+        "date": "Tue, 01 Dec 2026 14:12:17 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "Not found"
+    },
+    "GET https://s1-secure-baseline.corpus.test/": {
+      "status": 200,
+      "headers": {
+        "content-security-policy": "default-src 'self'; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'; base-uri 'none'",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "no-referrer",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Tue, 01 Dec 2026 14:12:17 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "<!doctype html>\n<html lang=\"id\">\n<head><meta charset=\"utf-8\"><title>Catatan Belajar — masuk</title></head>\n<body>\n  <h1>Catatan Belajar</h1>\n  <form id=\"login\"><input id=\"email\" type=\"email\" placeholder=\"Email\"><button>Kirim link masuk</button></form>\n  <script type=\"module\" src=\"/assets/app.js\"></script>\n</body>\n</html>\n"
+    },
+    "re:^GET https://s1-secure-baseline\\.corpus\\.test/vibeguard-404-": {
+      "status": 404,
+      "headers": {
+        "content-security-policy": "default-src 'self'; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'; base-uri 'none'",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "no-referrer",
+        "content-type": "text/plain",
+        "date": "Tue, 01 Dec 2026 14:12:17 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "Not found"
+    },
+    "re:^GET https://s1-secure-baseline\\.corpus\\.test/api/vibeguard-404-": {
+      "status": 404,
+      "headers": {
+        "content-security-policy": "default-src 'self'; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'; base-uri 'none'",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "no-referrer",
+        "content-type": "text/plain",
+        "date": "Tue, 01 Dec 2026 14:12:18 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "Not found"
+    }
+  },
+  "expect": {
+    "present": [],
+    "absent": [
+      "VG-SEC-001",
+      "VG-SUPA-001",
+      "VG-SUPA-005",
+      "VG-AI-002",
+      "VG-AI-003",
+      "VG-HDR-001",
+      "VG-HDR-002",
+      "VG-HDR-003",
+      "VG-HDR-004",
+      "VG-SEC-003",
+      "VG-ERR-001",
+      "VG-FB-001"
+    ]
+  }
+}

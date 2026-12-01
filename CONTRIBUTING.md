@@ -54,6 +54,12 @@ vibeguard corpus validate corpus
 2. Fill in `expect.present` / `expect.absent` **by hand** from what you know about the app. Never copy the scanner's own output into the labels.
 3. Set `"status": "labelled"` in `metadata.json`.
 
+**Local S1 labs (no deploy).** `labs/s1/` contains small deliberately vulnerable apps. Each lab has a `lab.json` with headers, routes and the expected labels from its design. A local server serves them, and the same recorder captures them. A test-only fetcher maps every host to `127.0.0.1`, so nothing leaves your machine. Secrets in labs are `{{PLACEHOLDERS}}`, filled with random values at serve time. To re-record:
+
+```bash
+VG_RECORD_LABS=1 pnpm vitest run packages/cli/src/labs.record.test.ts
+```
+
 ## Pull requests
 
 - Branch from `main`. Keep PRs small and focused.

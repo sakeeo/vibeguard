@@ -1,0 +1,14 @@
+{
+  "description": "Halaman checkout yang membuat transaksi Midtrans dari browser dengan server key sandbox. Cookie sesi tanpa HttpOnly/Secure.",
+  "origin": "HTML + JS manual meniru checkout buatan builder AI + Midtrans Snap, disajikan lokal (labs/s1/checkout-midtrans)",
+  "headers": { "x-content-type-options": "nosniff" },
+  "cookies": ["session=lab-session-value; Path=/; SameSite=Lax"],
+  "expect": {
+    "present": [
+      { "ruleId": "VG-SEC-001", "severity": "critical" },
+      { "ruleId": "VG-HDR-004", "severity": "medium" },
+      { "ruleId": "VG-HDR-001" }
+    ],
+    "absent": ["VG-SEC-003", "VG-HDR-003", "VG-ERR-001", "VG-AI-002", "VG-SUPA-005"]
+  }
+}

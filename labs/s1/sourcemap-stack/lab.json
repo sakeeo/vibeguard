@@ -1,0 +1,14 @@
+{
+  "description": "SPA Vite di belakang server Express mode development: source map produksi berisi kode asli, dan halaman 404 menampilkan stack trace.",
+  "origin": "Bundle gaya Vite + handler error Express bawaan, disajikan lokal (labs/s1/sourcemap-stack)",
+  "headers": { "x-powered-by": "Express" },
+  "notFound": { "status": 404, "file": "stack.txt", "type": "text/html; charset=utf-8" },
+  "expect": {
+    "present": [
+      { "ruleId": "VG-HDR-003", "severity": "medium" },
+      { "ruleId": "VG-ERR-001", "severity": "medium" },
+      { "ruleId": "VG-HDR-001" }
+    ],
+    "absent": ["VG-SEC-003", "VG-AI-002", "VG-SUPA-005", "VG-SEC-001"]
+  }
+}

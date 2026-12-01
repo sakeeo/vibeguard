@@ -2,6 +2,14 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan versi mengikuti [SemVer](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+### Ditambahkan
+- Korpus nyata tahap awal: 6 lab S1 lokal tanpa deploy (`labs/s1/`) direkam ke `corpus/s1-*` lewat perekam korpus yang sama. Label `expect` berasal dari desain lab dan menunggu tinjauan pemilik (`status: needs-label`). Rekam ulang: `VG_RECORD_LABS=1 pnpm vitest run packages/cli/src/labs.record.test.ts`.
+
+### Diperbaiki
+- `corpus record`: kunci jaringan fixture kini ikut disamarkan (sebelumnya domain asli tersimpan), path acak VG-ERR-001 direkam sebagai pola `re:`, respons Supabase/Firebase direkam sebagai jumlah saja, ref Supabase netral tetap 20 karakter agar VG-SUPA-001 bisa diputar ulang, `projectId` Firebase disamarkan, nilai `.env` dan remote `.git/config` yang terbuka disamarkan.
+- `vibeguard doctor` mengenali chromium-headless-shell yang dipasang `install-browser`.
+
 ## [0.2.0] — 2026-12-01
 ### Ditambahkan
 - `npx @muhammadlim/vibeguard ui` menyalakan dashboard langsung dari paket npm (Next standalone dibundel, 6 MB, batas 80 MB). Uji asap tarball di CI memeriksa token, Host, Origin, SSRF, dan contoh laporan.

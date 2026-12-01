@@ -1,0 +1,125 @@
+{
+  "description": "Kasus S1 direkam 2026-12-01; label menunggu peninjauan manusia.",
+  "page": {
+    "url": "https://s1-admin-service-role.corpus.test/",
+    "status": 200,
+    "headers": {
+      "content-security-policy": "default-src 'self'; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Tue, 01 Dec 2026 14:12:14 GMT",
+      "connection": "keep-alive",
+      "keep-alive": "timeout=5",
+      "transfer-encoding": "chunked"
+    },
+    "html": "<!doctype html>\n<html lang=\"id\">\n<head><meta charset=\"utf-8\"><title>Admin Toko Kue Bunda</title></head>\n<body>\n  <h1>Pesanan masuk</h1>\n  <table id=\"orders\"><thead><tr><th>ID</th><th>Pelanggan</th><th>Total</th><th>Status</th></tr></thead><tbody></tbody></table>\n  <script type=\"module\" src=\"/assets/admin.js\"></script>\n</body>\n</html>\n",
+    "scripts": [
+      {
+        "url": "https://s1-admin-service-role.corpus.test/assets/admin.js",
+        "content": "// Panel admin: memakai service_role supaya \"tidak kena RLS\". Ini kesalahan: key ini ikut terkirim ke browser.\nconst SUPABASE_URL = \"https://corpusref00000000000.supabase.co\";\nconst SUPABASE_SERVICE_ROLE_KEY = \"{{SERVICE_ROLE_JWT:corpusref00000000000}}\";\n\nfunction createClient(url, key) {\n  const headers = { apikey: key, authorization: `Bearer ${key}` };\n  return {\n    from(table) {\n      return {\n        select: async (cols = \"*\") => {\n          const r = await fetch(`${url}/rest/v1/${table}?select=${cols}&order=created_at.desc`, { headers });\n          return { data: r.ok ? await r.json() : [], error: r.ok ? null : await r.text() };\n        },\n        update: async (patch, id) =>\n          fetch(`${url}/rest/v1/${table}?id=eq.${id}`, { method: \"PATCH\", headers: { ...headers, \"content-type\": \"application/json\" }, body: JSON.stringify(patch) }),\n      };\n    },\n  };\n}\n\nconst supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);\nconst { data } = await supabase.from(\"orders\").select();\ndocument.querySelector(\"#orders tbody\").innerHTML = (data ?? [])\n  .map((o) => `<tr><td>${o.id}</td><td>${o.customer_name}</td><td>${o.total}</td><td>${o.status}</td></tr>`)\n  .join(\"\");\n"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {
+    "GET https://s1-admin-service-role.corpus.test/.env": {
+      "status": 404,
+      "headers": {
+        "content-security-policy": "default-src 'self'; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "content-type": "text/plain",
+        "date": "Tue, 01 Dec 2026 14:12:15 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "Not Found"
+    },
+    "GET https://s1-admin-service-role.corpus.test/.git/config": {
+      "status": 404,
+      "headers": {
+        "content-security-policy": "default-src 'self'; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "content-type": "text/plain",
+        "date": "Tue, 01 Dec 2026 14:12:15 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "Not Found"
+    },
+    "GET https://s1-admin-service-role.corpus.test/": {
+      "status": 200,
+      "headers": {
+        "content-security-policy": "default-src 'self'; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Tue, 01 Dec 2026 14:12:15 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "<!doctype html>\n<html lang=\"id\">\n<head><meta charset=\"utf-8\"><title>Admin Toko Kue Bunda</title></head>\n<body>\n  <h1>Pesanan masuk</h1>\n  <table id=\"orders\"><thead><tr><th>ID</th><th>Pelanggan</th><th>Total</th><th>Status</th></tr></thead><tbody></tbody></table>\n  <script type=\"module\" src=\"/assets/admin.js\"></script>\n</body>\n</html>\n"
+    },
+    "re:^GET https://s1-admin-service-role\\.corpus\\.test/vibeguard-404-": {
+      "status": 404,
+      "headers": {
+        "content-security-policy": "default-src 'self'; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "content-type": "text/plain",
+        "date": "Tue, 01 Dec 2026 14:12:15 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "Not Found"
+    },
+    "re:^GET https://s1-admin-service-role\\.corpus\\.test/api/vibeguard-404-": {
+      "status": 404,
+      "headers": {
+        "content-security-policy": "default-src 'self'; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "content-type": "text/plain",
+        "date": "Tue, 01 Dec 2026 14:12:15 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "Not Found"
+    }
+  },
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-SUPA-005",
+        "severity": "critical"
+      }
+    ],
+    "absent": [
+      "VG-HDR-001",
+      "VG-SEC-003",
+      "VG-HDR-003",
+      "VG-ERR-001",
+      "VG-AI-002",
+      "VG-SUPA-001"
+    ]
+  }
+}

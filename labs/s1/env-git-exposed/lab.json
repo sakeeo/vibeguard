@@ -1,0 +1,13 @@
+{
+  "description": "Situs statis yang diunggah bersama folder proyek: /.env dan /.git/config bisa diunduh publik.",
+  "origin": "Situs statis manual, di-upload apa adanya ke hosting (meniru salah konfigurasi), disajikan lokal (labs/s1/env-git-exposed)",
+  "headers": { "x-frame-options": "SAMEORIGIN" },
+  "routes": {
+    "/.env": { "file": "env.txt", "type": "text/plain" },
+    "/.git/config": { "file": "git-config", "type": "text/plain" }
+  },
+  "expect": {
+    "present": [{ "ruleId": "VG-SEC-003", "severity": "critical" }, { "ruleId": "VG-HDR-001" }],
+    "absent": ["VG-HDR-003", "VG-ERR-001", "VG-AI-002", "VG-SUPA-005", "VG-SEC-001"]
+  }
+}

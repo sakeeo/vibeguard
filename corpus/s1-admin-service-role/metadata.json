@@ -1,0 +1,8 @@
+{
+  "source": "S1",
+  "origin": "HTML + JS manual meniru panel admin buatan builder AI + Supabase, disajikan lokal (labs/s1/admin-service-role)",
+  "recordedAt": "2026-12-01T14:12:15.367Z",
+  "labelledBy": "Software Engineering (desain lab), menunggu tinjauan pemilik",
+  "notes": "Panel admin toko yang memakai kunci service_role Supabase di kode browser. Header keamanan sudah dipasang. Lab lokal tanpa deploy; label expect berasal dari desain lab, bukan hasil scanner.",
+  "status": "needs-label"
+}

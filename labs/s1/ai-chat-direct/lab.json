@@ -1,0 +1,13 @@
+{
+  "description": "Chatbot resep yang memanggil OpenAI langsung dari browser: key OpenAI dan system prompt ada di bundle. Tanpa header keamanan.",
+  "origin": "HTML + JS manual meniru keluaran builder AI, disajikan lokal (labs/s1/ai-chat-direct)",
+  "headers": {},
+  "expect": {
+    "present": [
+      { "ruleId": "VG-AI-002", "severity": "critical" },
+      { "ruleId": "VG-AI-003", "severity": "medium" },
+      { "ruleId": "VG-HDR-001" }
+    ],
+    "absent": ["VG-SEC-003", "VG-HDR-003", "VG-ERR-001", "VG-SUPA-005", "VG-SEC-001"]
+  }
+}

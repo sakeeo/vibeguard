@@ -1,0 +1,15 @@
+{
+  "description": "Panel admin toko yang memakai kunci service_role Supabase di kode browser. Header keamanan sudah dipasang.",
+  "origin": "HTML + JS manual meniru panel admin buatan builder AI + Supabase, disajikan lokal (labs/s1/admin-service-role)",
+  "headers": {
+    "content-security-policy": "default-src 'self'; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'",
+    "strict-transport-security": "max-age=31536000; includeSubDomains",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+    "referrer-policy": "strict-origin-when-cross-origin"
+  },
+  "expect": {
+    "present": [{ "ruleId": "VG-SUPA-005", "severity": "critical" }],
+    "absent": ["VG-HDR-001", "VG-SEC-003", "VG-HDR-003", "VG-ERR-001", "VG-AI-002", "VG-SUPA-001"]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "description": "Kasus S1 direkam 2026-12-01; label menunggu peninjauan manusia.",
+  "page": {
+    "url": "https://s1-checkout-midtrans.corpus.test/",
+    "status": 200,
+    "headers": {
+      "x-content-type-options": "nosniff",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Tue, 01 Dec 2026 14:12:16 GMT",
+      "connection": "keep-alive",
+      "keep-alive": "timeout=5",
+      "transfer-encoding": "chunked"
+    },
+    "html": "<!doctype html>\n<html lang=\"id\">\n<head><meta charset=\"utf-8\"><title>Checkout — Kopi Senja</title></head>\n<body>\n  <h1>Keranjang</h1>\n  <p>2 × Kopi Susu Gula Aren — Rp 44.000</p>\n  <button id=\"pay\">Bayar sekarang</button>\n  <script src=\"/assets/checkout.js\"></script>\n</body>\n</html>\n",
+    "scripts": [
+      {
+        "url": "https://s1-checkout-midtrans.corpus.test/assets/checkout.js",
+        "content": "// Membuat transaksi Snap langsung dari browser. Kesalahan: server key Midtrans ikut di bundle.\nvar MIDTRANS_SERVER_KEY = \"SB-{{MIDTRANS_SERVER}}\";\nvar MIDTRANS_CLIENT_KEY = \"SB-Mid-client-PublikBolehTerlihat\";\ndocument.body.dataset.clientKey = MIDTRANS_CLIENT_KEY;\n\ndocument.getElementById(\"pay\").addEventListener(\"click\", function () {\n  var orderId = \"KS-\" + Date.now();\n  fetch(\"https://app.sandbox.midtrans.com/snap/v1/transactions\", {\n    method: \"POST\",\n    headers: {\n      \"content-type\": \"application/json\",\n      authorization: \"Basic \" + btoa(MIDTRANS_SERVER_KEY + \":\"),\n    },\n    body: JSON.stringify({ transaction_details: { order_id: orderId, gross_amount: 44000 } }),\n  })\n    .then(function (r) { return r.json(); })\n    .then(function (t) { window.location.href = t.redirect_url; });\n});\n"
+      }
+    ],
+    "setCookies": [
+      "session=redacted; SameSite=lax"
+    ]
+  },
+  "network": {
+    "GET https://s1-checkout-midtrans.corpus.test/.env": {
+      "status": 404,
+      "headers": {
+        "x-content-type-options": "nosniff",
+        "content-type": "text/plain",
+        "date": "Tue, 01 Dec 2026 14:12:16 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "Not Found"
+    },
+    "GET https://s1-checkout-midtrans.corpus.test/.git/config": {
+      "status": 404,
+      "headers": {
+        "x-content-type-options": "nosniff",
+        "content-type": "text/plain",
+        "date": "Tue, 01 Dec 2026 14:12:16 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "Not Found"
+    },
+    "GET https://s1-checkout-midtrans.corpus.test/": {
+      "status": 200,
+      "headers": {
+        "x-content-type-options": "nosniff",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Tue, 01 Dec 2026 14:12:16 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "<!doctype html>\n<html lang=\"id\">\n<head><meta charset=\"utf-8\"><title>Checkout — Kopi Senja</title></head>\n<body>\n  <h1>Keranjang</h1>\n  <p>2 × Kopi Susu Gula Aren — Rp 44.000</p>\n  <button id=\"pay\">Bayar sekarang</button>\n  <script src=\"/assets/checkout.js\"></script>\n</body>\n</html>\n"
+    },
+    "re:^GET https://s1-checkout-midtrans\\.corpus\\.test/vibeguard-404-": {
+      "status": 404,
+      "headers": {
+        "x-content-type-options": "nosniff",
+        "content-type": "text/plain",
+        "date": "Tue, 01 Dec 2026 14:12:16 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "Not Found"
+    },
+    "re:^GET https://s1-checkout-midtrans\\.corpus\\.test/api/vibeguard-404-": {
+      "status": 404,
+      "headers": {
+        "x-content-type-options": "nosniff",
+        "content-type": "text/plain",
+        "date": "Tue, 01 Dec 2026 14:12:16 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "Not Found"
+    }
+  },
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-SEC-001",
+        "severity": "critical"
+      },
+      {
+        "ruleId": "VG-HDR-004",
+        "severity": "medium"
+      },
+      {
+        "ruleId": "VG-HDR-001"
+      }
+    ],
+    "absent": [
+      "VG-SEC-003",
+      "VG-HDR-003",
+      "VG-ERR-001",
+      "VG-AI-002",
+      "VG-SUPA-005"
+    ]
+  }
+}

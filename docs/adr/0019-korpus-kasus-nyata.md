@@ -1,6 +1,6 @@
 # ADR-0019: Korpus kasus nyata yang etis
 - **Status:** Usulan
-- **Implementasi:** perekam `corpus record` dan validator selesai di kode v0.2; kasus nyata belum ada karena menunggu aplikasi S1 milik pemilik.
+- **Implementasi:** perekam `corpus record` dan validator selesai di v0.2. 6 lab S1 lokal tanpa deploy (`labs/s1/`) sudah direkam ke `corpus/s1-*`, labelnya dari desain lab dan menunggu tinjauan pemilik. Belum tercakup: VG-SUPA-001 dan VG-FB-001 (butuh backend Supabase/Firebase sungguhan), 2 lab S2, dan 2 repo S3.
 - **Tanggal:** 1 Desember 2026
 - **Konteks terkait:** NFR-02/03, FR-12/13, UU ITE
 

@@ -20,6 +20,12 @@ export default tseslint.config(
   },
   {
     files: ["**/*.mjs", "**/*.js"],
+    ignores: ["labs/**"],
     languageOptions: { globals: globals.node },
+  },
+  {
+    // Aplikasi lab korpus (sengaja rentan) berjalan di browser.
+    files: ["labs/**/*.js"],
+    languageOptions: { globals: globals.browser },
   },
 );

@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { collectPage, launchBrowser } from "@vibeguard/collector";
-import { createSafeFetcher } from "@vibeguard/net";
+import { collectPage, launchBrowser, type BrowserHandle } from "@vibeguard/collector";
+import { createSafeFetcher, type SafeFetcher, type SafeResponse } from "@vibeguard/net";
 import { webRules } from "@vibeguard/rules";
 
 /** Sumber kasus yang diizinkan ADR-0019. S4 (aplikasi pihak ketiga) sengaja tidak ada. */
@@ -15,20 +15,31 @@ export interface RecordOptions {
   origin: string;
   labelledBy: string;
   notes?: string;
+  /**
+   * Hanya untuk perekam lab lokal (scripts/record-labs): fetcher/browser yang disuntikkan.
+   * CLI selalu memakai safe fetcher bawaan tanpa pengecualian alamat.
+   */
+  fetcher?: SafeFetcher;
+  browser?: BrowserHandle;
 }
+
+/** Ref Supabase netral: 20 karakter [a-z0-9] supaya aturan VG-SUPA-001 tetap mengenalinya saat diputar ulang. */
+export const CORPUS_REF = "corpusref00000000000";
+/** projectId Firebase netral. */
+export const CORPUS_FIREBASE_PROJECT = "corpus-project";
 
 const JWT = /eyJ[A-Za-z0-9_-]{5,}\.eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}/g;
 
 function jwtPlaceholder(token: string): string {
   try {
     const payload = JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8")) as { role?: string };
-    if (payload.role === "service_role") return "{{SERVICE_ROLE_JWT:corpus}}";
-    if (payload.role === "anon") return "{{ANON_JWT:corpus}}";
-    if (payload.role === "authenticated") return "{{AUTH_JWT:corpus}}";
+    if (payload.role === "service_role") return `{{SERVICE_ROLE_JWT:${CORPUS_REF}}}`;
+    if (payload.role === "anon") return `{{ANON_JWT:${CORPUS_REF}}}`;
+    if (payload.role === "authenticated") return `{{AUTH_JWT:${CORPUS_REF}}}`;
   } catch {
     // bukan JWT yang bisa dibaca → placeholder umum
   }
-  return "{{JWT:corpus}}";
+  return `{{JWT:${CORPUS_REF}}}`;
 }
 
 /**
@@ -36,7 +47,7 @@ function jwtPlaceholder(token: string): string {
  * domain → `<nama>.corpus.test`, secret → placeholder yang formatnya sama, email → contoh.
  * Nilai seperti password, token, dan cookie tidak pernah ditulis apa adanya.
  */
-export function sanitizeText(text: string, host: string, name: string): string {
+export function sanitizeText(text: string, host: string, name: string, firebaseProjects: string[] = []): string {
   let out = text
     .replace(JWT, (m) => jwtPlaceholder(m))
     .replace(/\bsb_secret_[A-Za-z0-9_-]{10,}/g, "{{SB_SECRET}}")
@@ -53,9 +64,12 @@ export function sanitizeText(text: string, host: string, name: string): string {
   out = out.replaceAll(host, `${name}.corpus.test`);
   // Ref proyek Supabase/Firebase juga identitas pemilik: ganti dengan ref netral.
   out = out
-    .replace(/https:\/\/([a-z0-9-]+)\.supabase\.co/gi, "https://corpus.supabase.co")
-    .replace(/https:\/\/([a-z0-9-]+)\.firebaseio\.com/gi, "https://corpus.firebaseio.com")
-    .replace(/https:\/\/([a-z0-9-]+)\.firebaseapp\.com/gi, "https://corpus.firebaseapp.com");
+    .replace(/\b[a-z0-9-]+\.supabase\.co\b/gi, `${CORPUS_REF}.supabase.co`)
+    .replace(/\b[a-z0-9-]+\.firebaseio\.com\b/gi, `${CORPUS_FIREBASE_PROJECT}.firebaseio.com`)
+    .replace(/\b[a-z0-9-]+(\.[a-z0-9-]+)?\.firebasedatabase\.app\b/gi, `${CORPUS_FIREBASE_PROJECT}.firebaseio.com`)
+    .replace(/\b[a-z0-9-]+\.firebaseapp\.com\b/gi, `${CORPUS_FIREBASE_PROJECT}.firebaseapp.com`);
+  // projectId muncul juga di storageBucket dan path Firestore.
+  for (const p of firebaseProjects) if (p !== CORPUS_FIREBASE_PROJECT) out = out.replaceAll(p, CORPUS_FIREBASE_PROJECT);
   return out;
 }
 
@@ -78,39 +92,113 @@ export function findResidualSecrets(text: string): string[] {
   return found;
 }
 
-function redactHeaders(headers: Record<string, string>, host: string, name: string): Record<string, string> {
+type Sanitize = (text: string) => string;
+
+function redactHeaders(headers: Record<string, string>, san: Sanitize): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(headers)) {
     const key = k.toLowerCase();
     if (key === "set-cookie" || key === "cookie" || key === "authorization") continue;
-    out[key] = sanitizeText(v, host, name);
+    out[key] = san(v);
   }
   return out;
 }
 
+type NetworkEntry = { status: number; headers?: Record<string, string>; body?: string };
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Kunci jaringan fixture. Path acak milik aturan (mis. `vibeguard-404-<hex>` dari VG-ERR-001)
+ * dijadikan pola `re:` supaya cocok lagi saat diputar ulang dengan token baru.
+ */
+export function networkKey(method: string, sanitizedUrl: string): string {
+  const m = /^(.*\/vibeguard-404-)[0-9a-f]+/.exec(sanitizedUrl);
+  return m ? `re:^${escapeRe(`${method} ${m[1]}`)}` : `${method} ${sanitizedUrl}`;
+}
+
+const SUPABASE_HOST = /\.supabase\.co$/i;
+const FIREBASE_HOST = /^(firestore\.googleapis\.com|firebasestorage\.googleapis\.com)$|\.(firebaseio\.com|firebasedatabase\.app)$/i;
+
+/**
+ * Respons dari backend data (Supabase/Firebase) direkam tanpa isi (FR-12, ADR-0019 §2):
+ * PostgREST → hanya status + Content-Range (jumlah baris); Firestore/Storage → array berisi objek kosong
+ * sejumlah item; Realtime DB → penanda non-null. Host lain di luar target tidak direkam.
+ */
+export function recordExternal(res: Pick<SafeResponse, "status" | "headers" | "body">, urlHost: string): NetworkEntry | undefined {
+  if (SUPABASE_HOST.test(urlHost)) {
+    const range = res.headers["content-range"];
+    return { status: res.status, ...(range ? { headers: { "content-range": range } } : {}) };
+  }
+  if (!FIREBASE_HOST.test(urlHost)) return undefined;
+  const text = Buffer.isBuffer(res.body) ? res.body.toString("utf8").trim() : "";
+  if (/firebaseio\.com$|firebasedatabase\.app$/i.test(urlHost)) {
+    return { status: res.status, body: text === "" || text === "null" ? "null" : '{"redacted":true}' };
+  }
+  let body = "{}";
+  try {
+    const json = JSON.parse(text) as Record<string, unknown>;
+    const out: Record<string, unknown[]> = {};
+    for (const key of ["documents", "items"]) {
+      const v = json[key];
+      if (Array.isArray(v)) out[key] = v.map(() => ({}));
+    }
+    body = JSON.stringify(out);
+  } catch {
+    // bukan JSON → tanpa isi
+  }
+  return { status: res.status, body };
+}
+
+/**
+ * Isi file konfigurasi yang terbuka (VG-SEC-003) bisa berisi password apa saja, bukan hanya pola yang dikenal:
+ * nilai `.env` diganti `redacted` (nama variabel tetap, karena aturan menghitungnya) dan URL remote git dinetralkan.
+ */
+export function redactConfigBody(text: string): string {
+  if (/^\s*</.test(text)) return text;
+  const envLines = text.split("\n").filter((l) => /^\s*(export\s+)?[A-Za-z_][A-Za-z0-9_]*\s*=/.test(l)).length;
+  let out = text;
+  if (envLines >= 2) out = out.replace(/^(\s*(?:export\s+)?[A-Za-z_][A-Za-z0-9_]*\s*=).*$/gm, "$1redacted");
+  if (/^\[core\]/m.test(out)) out = out.replace(/^(\s*url\s*=).*$/gm, "$1 https://git.example.test/redacted.git");
+  return out;
+}
+
+/** projectId Firebase dari konfigurasi di halaman, untuk disamarkan. */
+export function firebaseProjectIds(text: string): string[] {
+  return [...new Set([...text.matchAll(/projectId\s*:\s*["'`]([a-z0-9-]{4,40})["'`]/g)].map((m) => m[1] as string))];
+}
+
 /** Rekam scan satu URL milik sendiri menjadi fixture + metadata yang belum dilabeli. */
-export async function recordCase(url: string, opts: RecordOptions): Promise<{ dir: string; requests: number }> {
-  const fetcher = createSafeFetcher();
+export async function recordCase(
+  url: string,
+  opts: RecordOptions & { expect?: { present: { ruleId: string; severity?: string }[]; absent: string[] } },
+): Promise<{ dir: string; requests: number }> {
+  const fetcher = opts.fetcher ?? createSafeFetcher();
   const target = fetcher.validate(url).toString();
   const host = new URL(target).host;
-  const browser = await launchBrowser();
+  const browser = opts.browser ?? (await launchBrowser());
   try {
     const page = await collectPage(target, { browser, fetcher });
-    const network: Record<string, { status: number; headers?: Record<string, string>; body?: string }> = {};
+    const projects = firebaseProjectIds([page.html, ...page.scripts.map((s) => s.content)].join("\n"));
+    const san: Sanitize = (t) => sanitizeText(t, host, opts.name, projects);
+    const network: Record<string, NetworkEntry> = {};
     let requests = 0;
     const recordingFetch = async (u: string, init?: { method?: "GET" | "HEAD"; headers?: Record<string, string> }) => {
       const res = await fetcher.fetch(u, init);
       requests += 1;
-      if (new URL(res.url).host !== host || res.status >= 400) return res;
-      const text = Buffer.isBuffer(res.body) ? res.body.toString("utf8") : "";
-      network[`${init?.method ?? "GET"} ${res.url}`] = {
-        status: res.status,
-        headers: redactHeaders(res.headers, host, opts.name),
-        body: sanitizeText(text.slice(0, 100_000), host, opts.name),
-      };
+      const method = init?.method ?? "GET";
+      const urlHost = new URL(u).host;
+      let entry: NetworkEntry | undefined;
+      if (urlHost === host) {
+        const text = Buffer.isBuffer(res.body) ? res.body.toString("utf8") : "";
+        entry = { status: res.status, headers: redactHeaders(res.headers, san), body: san(redactConfigBody(text.slice(0, 100_000))) };
+      } else {
+        entry = recordExternal(res, urlHost);
+      }
+      if (entry) network[networkKey(method, san(u))] = entry;
       return res;
     };
-    // Jalankan aturan untuk merekam request pasif yang relevan (CORS, endpoint). Galat aturan diabaikan:
+    // Jalankan aturan untuk merekam request pasif yang relevan. Galat aturan diabaikan:
     // label kebenaran tetap ditentukan manusia saat meninjau `expect`.
     for (const rule of webRules()) {
       try {
@@ -123,24 +211,23 @@ export async function recordCase(url: string, opts: RecordOptions): Promise<{ di
     const fixture = {
       description: `Kasus ${opts.source} direkam ${new Date().toISOString().slice(0, 10)}; label menunggu peninjauan manusia.`,
       page: {
-        url: sanitizeText(page.finalUrl, host, opts.name),
+        url: san(page.finalUrl),
         status: page.status,
-        headers: redactHeaders(page.headers, host, opts.name),
-        html: sanitizeText(page.html.slice(0, 500_000), host, opts.name),
-        scripts: page.scripts.map((s) => ({
-          url: s.url ? sanitizeText(s.url, host, opts.name) : null,
-          content: sanitizeText(s.content, host, opts.name),
-        })),
+        headers: redactHeaders(page.headers, san),
+        html: san(page.html.slice(0, 500_000)),
+        scripts: page.scripts.map((s) => ({ url: s.url ? san(s.url) : null, content: san(s.content) })),
         setCookies: page.cookies.map(
           (c) => `${c.name}=redacted;${c.secure ? " Secure;" : ""}${c.httpOnly ? " HttpOnly;" : ""}${c.sameSite ? ` SameSite=${c.sameSite}` : ""}`,
         ),
       },
       network,
-      expect: { present: [], absent: [] },
+      expect: opts.expect ?? { present: [], absent: [] },
     };
 
     const text = JSON.stringify(fixture, null, 2);
     const residual = findResidualSecrets(text);
+    if (text.includes(host)) residual.push("domain asli");
+    for (const p of projects) if (p !== CORPUS_FIREBASE_PROJECT && text.includes(p)) residual.push("projectId Firebase");
     if (residual.length > 0) throw new Error(`Penyamaran gagal, nilai sensitif tersisa: ${residual.join(", ")}. Kasus tidak ditulis.`);
 
     const dir = join(opts.outDir, opts.name);
@@ -163,8 +250,8 @@ export async function recordCase(url: string, opts: RecordOptions): Promise<{ di
     );
     return { dir, requests };
   } finally {
-    await browser.close();
-    await fetcher.close();
+    if (!opts.browser) await browser.close();
+    if (!opts.fetcher) await fetcher.close();
   }
 }
 

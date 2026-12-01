@@ -1,0 +1,8 @@
+{
+  "source": "S1",
+  "origin": "Bundle gaya Vite + handler error Express bawaan, disajikan lokal (labs/s1/sourcemap-stack)",
+  "recordedAt": "2026-12-01T14:12:18.728Z",
+  "labelledBy": "Software Engineering (desain lab), menunggu tinjauan pemilik",
+  "notes": "SPA Vite di belakang server Express mode development: source map produksi berisi kode asli, dan halaman 404 menampilkan stack trace. Lab lokal tanpa deploy; label expect berasal dari desain lab, bukan hasil scanner.",
+  "status": "needs-label"
+}

@@ -1,0 +1,8 @@
+{
+  "source": "S1",
+  "origin": "HTML + JS manual meniru checkout buatan builder AI + Midtrans Snap, disajikan lokal (labs/s1/checkout-midtrans)",
+  "recordedAt": "2026-12-01T14:12:16.699Z",
+  "labelledBy": "Software Engineering (desain lab), menunggu tinjauan pemilik",
+  "notes": "Halaman checkout yang membuat transaksi Midtrans dari browser dengan server key sandbox. Cookie sesi tanpa HttpOnly/Secure. Lab lokal tanpa deploy; label expect berasal dari desain lab, bukan hasil scanner.",
+  "status": "needs-label"
+}

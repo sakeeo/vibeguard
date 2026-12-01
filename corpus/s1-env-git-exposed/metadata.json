@@ -1,0 +1,8 @@
+{
+  "source": "S1",
+  "origin": "Situs statis manual, di-upload apa adanya ke hosting (meniru salah konfigurasi), disajikan lokal (labs/s1/env-git-exposed)",
+  "recordedAt": "2026-12-01T14:12:17.369Z",
+  "labelledBy": "Software Engineering (desain lab), menunggu tinjauan pemilik",
+  "notes": "Situs statis yang diunggah bersama folder proyek: /.env dan /.git/config bisa diunduh publik. Lab lokal tanpa deploy; label expect berasal dari desain lab, bukan hasil scanner.",
+  "status": "needs-label"
+}

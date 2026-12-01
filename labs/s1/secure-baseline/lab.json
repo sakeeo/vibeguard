@@ -1,0 +1,17 @@
+{
+  "description": "Kontrol negatif: hanya key publik di browser, header keamanan lengkap, cookie sesi HttpOnly+Secure, 404 bersih.",
+  "origin": "HTML + JS manual dengan praktik aman, disajikan lokal (labs/s1/secure-baseline)",
+  "headers": {
+    "content-security-policy": "default-src 'self'; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'; base-uri 'none'",
+    "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+    "referrer-policy": "no-referrer"
+  },
+  "cookies": ["sb-session=lab-session-value; Path=/; HttpOnly; Secure; SameSite=Lax"],
+  "notFound": { "status": 404, "body": "Not found", "type": "text/plain" },
+  "expect": {
+    "present": [],
+    "absent": ["VG-SEC-001", "VG-SUPA-001", "VG-SUPA-005", "VG-AI-002", "VG-AI-003", "VG-HDR-001", "VG-HDR-002", "VG-HDR-003", "VG-HDR-004", "VG-SEC-003", "VG-ERR-001", "VG-FB-001"]
+  }
+}
