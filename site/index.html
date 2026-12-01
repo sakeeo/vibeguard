@@ -2,6 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VibeGuard — cek kebocoran data di aplikasi hasil vibe-coding</title>
 <meta name="description" content="Alat open source (Apache-2.0) untuk memindai Supabase RLS, Firebase rules, secret di JavaScript, header, dan library rentan — di laptopmu sendiri.">
@@ -41,6 +43,7 @@ h1{color:var(--ink);font-size:clamp(32px,6vw,48px);line-height:1.05;letter-spaci
 section{padding:72px 0}h2{color:var(--ink);font-size:32px;letter-spacing:-.03em;margin:0 0 8px}.sub{margin:0 0 32px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 .feat{padding:24px}.feat h3{margin:0 0 6px;color:var(--ink);font-size:18px}.feat p{margin:0 0 12px;font-size:14px}
+.soon{font:500 11px var(--mono);background:var(--tingBg);color:var(--ting);padding:2px 8px;border-radius:100px;vertical-align:middle}
 code{font:13px var(--mono);background:var(--code);padding:3px 8px;border-radius:6px;color:var(--ink)}
 .checks li{margin:6px 0}.muted{background:var(--canvas);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
 .eth{display:flex;gap:12px;background:var(--renBg);color:var(--ink);border-radius:8px;padding:16px 20px}
@@ -53,7 +56,7 @@ footer{padding:40px 0;font-size:13px;color:var(--mute)}footer .wrap{display:flex
 <header><div class="wrap"><nav aria-label="Utama">
   <a class="logo" href="#">◆ VibeGuard</a>
   <a href="#cek">Fitur</a><a href="#pakai">Cara pakai</a><a href="#etika">Etika</a>
-  <a class="btn btn-s" href="https://github.com/" aria-label="Repositori VibeGuard di GitHub">GitHub</a>
+  <a class="btn btn-s" href="https://github.com/sakeeo/vibeguard" aria-label="Repositori VibeGuard di GitHub">GitHub</a>
 </nav></div></header>
 
 <main id="main">
@@ -61,7 +64,7 @@ footer{padding:40px 0;font-size:13px;color:var(--mute)}footer .wrap{display:flex
   <span class="eyebrow">Open source · Apache-2.0</span>
   <h1>Cek kebocoran data di aplikasi hasil vibe-coding</h1>
   <p class="lead">Supabase RLS, Firebase rules, secret di JavaScript, header, dan library rentan — dipindai di laptopmu sendiri, lengkap dengan prompt perbaikan siap tempel.</p>
-  <div class="cmd"><span id="c1">$ npx @muhammadlim/vibeguard ui</span><button type="button" data-copy="npx @muhammadlim/vibeguard ui" aria-label="Salin perintah npx @muhammadlim/vibeguard ui">Salin</button></div>
+  <div class="cmd"><span id="c1">$ npx @muhammadlim/vibeguard scan .</span><button type="button" data-copy="npx @muhammadlim/vibeguard scan ." aria-label="Salin perintah npx @muhammadlim/vibeguard scan .">Salin</button></div>
   <p id="copied" aria-live="polite" style="font-size:13px;min-height:20px;margin:8px 0 0"></p>
 
   <figure class="mock" aria-label="Contoh laporan VibeGuard">
@@ -74,8 +77,8 @@ footer{padding:40px 0;font-size:13px;color:var(--mute)}footer .wrap{display:flex
     <div class="note">ⓘ Skor ini mencakup pemeriksaan otomatis mode pasif, bukan jaminan keamanan penuh.</div>
     <div class="card" style="text-align:left">
       <div class="row"><span class="badge k">✕ Kritis</span><span><b>Siapa pun bisa membaca tabel <code>orders</code></b><small>supabase · VG-SUPA-001</small></span></div>
-      <div class="row"><span class="badge k">✕ Kritis</span><span><b>Kunci service_role ada di JavaScript</b><small>/_next/static/chunks/a1.js · VG-SEC-002</small></span></div>
-      <div class="row"><span class="badge t">! Tinggi</span><span><b>Versi Next.js punya celah yang sedang dieksploitasi</b><small>package · VG-LIB-001</small></span></div>
+      <div class="row"><span class="badge k">✕ Kritis</span><span><b>Kunci service_role ada di JavaScript</b><small>/_next/static/chunks/a1.js · VG-SUPA-005</small></span></div>
+      <div class="row"><span class="badge t">! Tinggi</span><span><b>Versi Next.js punya celah yang sedang dieksploitasi</b><small>package · VG-DEP-001</small></span></div>
     </div>
     <figcaption style="font-size:13px;color:var(--mute);margin-top:12px">Data contoh, bukan hasil scan aplikasi nyata.</figcaption>
   </figure>
@@ -96,7 +99,7 @@ footer{padding:40px 0;font-size:13px;color:var(--mute)}footer .wrap{display:flex
   <h2>Tiga cara pakai</h2>
   <p class="sub">Tanpa akun, tanpa server. Semua data tersimpan di <code>~/.vibeguard/</code>.</p>
   <div class="grid">
-    <div class="card feat"><h3>Dashboard lokal</h3><p>Riwayat dan laporan di browser, hanya di 127.0.0.1.</p><code>npx @muhammadlim/vibeguard ui</code></div>
+    <div class="card feat"><h3>Dashboard lokal <span class="soon">v0.2</span></h3><p>Riwayat dan laporan di browser, hanya di 127.0.0.1. Untuk sekarang jalankan dari clone repo (lihat README).</p><code>npx @muhammadlim/vibeguard ui</code></div>
     <div class="card feat"><h3>CLI</h3><p>Hasil JSON, SARIF, atau HTML untuk CI.</p><code>npx @muhammadlim/vibeguard scan .</code></div>
     <div class="card feat"><h3>MCP</h3><p>Dipakai agen AI di Cursor atau Claude, hanya baca.</p><code>vibeguard mcp</code></div>
   </div>
@@ -110,15 +113,9 @@ footer{padding:40px 0;font-size:13px;color:var(--mute)}footer .wrap{display:flex
 
 <footer><div class="wrap">
   <span>VibeGuard · Apache-2.0</span>
-  <a href="https://github.com/">GitHub</a><a href="https://github.com/">SECURITY.md</a><a href="https://github.com/">Kontribusi</a>
+  <a href="https://github.com/sakeeo/vibeguard">GitHub</a><a href="https://www.npmjs.com/package/@muhammadlim/vibeguard">npm</a><a href="https://github.com/sakeeo/vibeguard/blob/main/SECURITY.md">SECURITY.md</a><a href="https://github.com/sakeeo/vibeguard/blob/main/CONTRIBUTING.md">Kontribusi</a>
 </div></footer>
 
-<script>
-document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Tersalin ✓';document.getElementById('copied').textContent='Perintah disalin.';}
-  catch(e){document.getElementById('copied').textContent='Salin manual: '+b.dataset.copy;}
-  setTimeout(()=>{b.textContent='Salin'},2000);
-}));
-</script>
+<script src="copy.js"></script>
 </body>
 </html>

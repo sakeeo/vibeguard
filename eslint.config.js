@@ -3,7 +3,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/node_modules/**", "**/dist/**", "**/.next/**", "**/*.gen.ts"] },
+  { ignores: ["**/node_modules/**", "**/dist/**", "**/.next/**", "**/*.gen.ts", "packages/cli/dashboard/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -13,6 +13,10 @@ export default tseslint.config(
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_", destructuredArrayIgnorePattern: "^_" },
       ],
     },
+  },
+  {
+    files: ["site/**/*.js"],
+    languageOptions: { globals: globals.browser },
   },
   {
     files: ["**/*.mjs", "**/*.js"],

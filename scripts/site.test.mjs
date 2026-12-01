@@ -23,7 +23,7 @@ describe("landing GitHub Pages (site/index.html)", () => {
   });
 
   it("tanpa skrip/aset pihak ketiga (privasi pengunjung, tanpa pelacak)", () => {
-    expect(html).not.toMatch(/<script\b[^>]*\bsrc=/i);
+    expect(html).not.toMatch(/<script\b[^>]*\bsrc=["']?(https?:)?\/\//i);
     for (const m of html.matchAll(/<(link|img|source|iframe|video|audio)\b[^>]*\b(?:src|href)="([^"]+)"/gi)) {
       expect(m[2], `${m[1]} ${m[2]}`).not.toMatch(/^(https?:)?\/\//);
     }
