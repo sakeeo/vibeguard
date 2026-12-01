@@ -1,35 +1,95 @@
-# Berkontribusi ke VibeGuard
+# Contributing to VibeGuard
 
-Terima kasih! Kontribusi berupa aturan deteksi, kasus uji korpus, perbaikan peringatan palsu, dokumentasi, dan terjemahan sangat membantu.
+Thank you! These contributions are all very welcome:
+- detection rules;
+- corpus test cases;
+- false-positive fixes;
+- documentation and translations.
 
-## Persiapan
+## Setup
+
+Requires Node.js **22 LTS** (see `.nvmrc`) and pnpm 11.
+
 ```bash
-pnpm install
-pnpm --filter @vibeguard/collector exec playwright-core install chromium-headless-shell
+pnpm install                                                                            # also installs the gitleaks pre-commit hook
+pnpm --filter @vibeguard/collector exec playwright-core install chromium-headless-shell  # once, for URL scans
 pnpm test && pnpm lint && pnpm typecheck
 ```
-Docker dibutuhkan untuk tes integrasi Supabase (Postgres 16 dijalankan otomatis oleh tes).
 
-## Aturan main
-1. **Deterministik.** Keputusan "ada celah" hanya dari pola, parser, atau uji HTTP. LLM tidak boleh memutuskan temuan (NFR-01).
-2. **Mode pasif.** Request ke target hanya GET/HEAD lewat safe fetcher (anti-SSRF, rate limit). Isi data target tidak boleh disimpan atau dicatat (FR-12). Secret selalu disamarkan (FR-11).
-3. **Setiap aturan baru wajib punya kasus uji positif dan negatif.** Tambahkan aplikasi ke `corpus/<nama>/fixture.json`. Secret dummy ditulis sebagai placeholder (`{{STRIPE_SECRET}}` dll.) dan dirakit saat tes, supaya tidak ada pola secret di repo.
-4. **Tidak ada dependensi berlisensi AGPL/ELv2/SSPL** dan tidak memakai kumpulan aturan Semgrep. CI akan gagal.
-5. Teks untuk pengguna ditulis dalam Bahasa Indonesia yang awam.
+Docker is only needed for the Supabase integration tests: the tests start Postgres 16 automatically.
 
-## Alur PR
-- Buat branch dari `main`, PR kecil dan fokus.
-- Pastikan `pnpm test`, `pnpm lint`, `pnpm typecheck`, dan `pnpm build` lulus. Hook pre-commit menjalankan Gitleaks.
-- Isi template PR, termasuk dampak ke peringatan palsu.
+## Ground rules
+
+1. **Deterministic findings.** Whether something is a vulnerability is decided only by patterns, parsers or HTTP checks. An LLM must never decide a finding (NFR-01); it may only explain one.
+2. **Passive mode.**
+   - Requests to a target are GET/HEAD only, through the safe fetcher (anti-SSRF, rate limit).
+   - Target data must never be stored or logged (FR-12). Store booleans and counts only.
+   - Secrets are always redacted (FR-11), and a found secret is never tried.
+3. **Every new rule needs positive and negative test cases.**
+   - Add them as `corpus/<name>/fixture.json`.
+   - Write dummy secrets as placeholders (`{{STRIPE_SECRET}}`, `{{SERVICE_ROLE_JWT:ref}}`, …). The test runner assembles them, so no real-looking secret pattern ever lands in the repo.
+4. **Licenses.**
+   - No dependencies licensed AGPL, ELv2 or SSPL, or without a clear license.
+   - No Semgrep rule sets (ADR-0003).
+   - CI enforces both.
+5. **User-facing text** (findings, fixes, dashboard) is currently written in plain Bahasa Indonesia. Developer documentation is in English.
+
+## Real-world corpus (ADR-0019)
+
+Real-world cases measure false-positive rates on real apps. Allowed sources:
+
+- **S1:** your own deliberately vulnerable apps;
+- **S2:** open-source vulnerable labs run locally, such as OWASP Juice Shop;
+- **S3:** public repositories scanned statically.
+
+**Never record a third-party app** without written permission.
+
+```bash
+vibeguard corpus record https://your-app.example --name my-case --source S1 \
+  --origin "Lovable + Supabase" --labelled-by "Your Name" --i-own-this
+vibeguard corpus validate corpus
+```
+
+1. The recorder anonymises domains, secrets, emails and Supabase/Firebase project refs. If anything sensitive remains, it refuses to write the case.
+2. Fill in `expect.present` / `expect.absent` **by hand** from what you know about the app. Never copy the scanner's own output into the labels.
+3. Set `"status": "labelled"` in `metadata.json`.
+
+## Pull requests
+
+- Branch from `main`. Keep PRs small and focused.
+- Make sure `pnpm test`, `pnpm lint`, `pnpm typecheck` and `pnpm build` pass. CI also runs:
+  - a secret scan of the full history;
+  - OSV and license checks;
+  - VibeGuard's self-scan;
+  - a smoke test of the npm tarball;
+  - keychain tests on Linux, macOS and Windows.
+- Fill in the PR template, including the impact on false positives.
 
 ## Developer Certificate of Origin (DCO)
-Kami memakai [DCO](https://developercertificate.org/), bukan CLA (ADR-0014). Tandatangani setiap commit:
+
+We use the [DCO](https://developercertificate.org/), not a CLA (ADR-0014). Sign off every commit:
+
 ```bash
 git commit -s -m "feat(rules): ..."
 ```
-Ini menambahkan `Signed-off-by: Nama <email>` yang menyatakan Anda berhak mengirim kontribusi tersebut di bawah Apache-2.0.
 
-## Struktur repo
-Lihat tabel di README dan dokumen arsitektur di [`docs/`](docs/). Katalog aturan: [`docs/RULE_CATALOG.md`](docs/RULE_CATALOG.md). Rumus skor: [`docs/SCORING_SPEC.md`](docs/SCORING_SPEC.md).
+This adds `Signed-off-by: Your Name <email>`, certifying that you have the right to submit the contribution under Apache-2.0.
 
-Dengan berpartisipasi, Anda setuju mengikuti [Code of Conduct](CODE_OF_CONDUCT.md).
+## Releases (maintainers)
+
+1. Bump the version in `packages/cli/package.json` and `CHANGELOG.md`.
+2. Run `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+The release workflow then:
+- checks that the tag matches the package version;
+- runs the tests and the tarball smoke test;
+- publishes to npm with provenance through Trusted Publishing (no tokens);
+- creates the GitHub Release.
+
+## Repository layout
+
+See the table in the [README](README.md) and the architecture documents in [`docs/`](docs/):
+- rule catalog: [`docs/RULE_CATALOG.md`](docs/RULE_CATALOG.md);
+- scoring formula: [`docs/SCORING_SPEC.md`](docs/SCORING_SPEC.md).
+
+By participating, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
