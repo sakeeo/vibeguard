@@ -49,9 +49,8 @@ jobs:
 
       - name: Publish ke npm dengan provenance
         working-directory: packages/cli
-        # Trusted Publishing (disarankan): tanpa token. Cadangan: secret NPM_TOKEN (granular, publish-only).
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # Trusted Publishing (OIDC): tanpa token tersimpan. npm menukar token OIDC GitHub
+        # (id-token: write) untuk publish; hanya sakeeo/vibeguard + release.yml + environment npm.
         run: npm publish muhammadlim-vibeguard-*.tgz --provenance --access public
 
       - name: GitHub Release
