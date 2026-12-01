@@ -11,7 +11,7 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "eslint .",
     "ci:local": "bash scripts/ci-local.sh",
-    "prepare": "lefthook install",
+    "prepare": "node scripts/prepare.mjs",
     "dev": "pnpm --filter @vibeguard/web dev",
     "build": "pnpm --filter @vibeguard/web build",
     "start": "pnpm --filter @vibeguard/web start"

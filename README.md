@@ -71,7 +71,9 @@ Di dashboard: **Pengaturan → Supabase**, tempel connection string role pembaca
 docker build -t vibeguard .
 docker run --rm -p 127.0.0.1:4317:4317 -v vibeguard-data:/data --read-only --tmpfs /tmp vibeguard
 ```
-Buka tautan ber-token yang dicetak di log. Container berjalan sebagai user non-root dengan filesystem read-only; petakan port **hanya** ke `127.0.0.1`.
+Buka tautan ber-token yang dicetak di log (`docker logs <container>`). Container berjalan sebagai user non-root dengan filesystem read-only; petakan port **hanya** ke `127.0.0.1` dan tetap di **4317:4317** (pelindung Host hanya menerima port itu).
+
+Kalau `docker build` menggantung di `apt-get update`, jaringan bridge Docker di mesin Anda bermasalah: ulangi dengan `docker build --network host -t vibeguard .`.
 
 ## Mulai (developer)
 Prasyarat:

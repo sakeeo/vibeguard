@@ -4,6 +4,14 @@
 # Buka tautan ber-token yang dicetak di log. Petakan port HANYA ke 127.0.0.1.
 
 FROM node:22-bookworm-slim AS build
+# Alat kompilasi sebagai cadangan: bila unduhan binary prebuilt better-sqlite3 gagal,
+# node-gyp mengompilasi dari sumber (butuh python3, make, g++).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 make g++ ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+ENV npm_config_fetch_retries=5 \
+    npm_config_fetch_retry_mintimeout=20000 \
+    npm_config_fetch_retry_maxtimeout=120000
 WORKDIR /src
 RUN corepack enable
 COPY . .
@@ -15,11 +23,13 @@ FROM node:22-bookworm-slim
 ENV NODE_ENV=production \
     VIBEGUARD_DATA_DIR=/data \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
-    NEXT_TELEMETRY_DISABLED=1
+    NEXT_TELEMETRY_DISABLED=1 \
+    # Filesystem read-only: Chromium & Node menulis profil/cache ke HOME → arahkan ke /tmp (tmpfs).
+    HOME=/tmp
 WORKDIR /app
 COPY --from=build /src /app
 # Chromium headless + dependensi sistem (butuh root), lalu turunkan hak ke user non-root.
-RUN /app/node_modules/.pnpm/node_modules/.bin/playwright-core install --with-deps chromium-headless-shell \
+RUN node /app/packages/collector/node_modules/playwright-core/cli.js install --with-deps chromium-headless-shell \
  && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /data && chown node:node /data
 USER node
