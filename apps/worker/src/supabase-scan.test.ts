@@ -18,7 +18,7 @@ let db: Db;
 let queue: Queue;
 let stop: (() => Promise<void>) | undefined;
 const secretKey = { id: "k", key: randomBytes(32) };
-const browser = { browser: {} as never, close: async () => {} }; // tidak dipakai untuk target supabase
+const browser = { browser: {} as never, sandboxed: false, close: async () => {} }; // tidak dipakai untuk target supabase
 
 beforeAll(async () => {
   pg = await startTestPostgres();

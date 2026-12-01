@@ -26,8 +26,12 @@ export type BlockReason = "method" | "policy" | "resource-type" | "navigation" |
 
 export interface BrowserHandle {
   browser: Browser;
+  /** true bila sandbox Chromium aktif (T02). */
+  sandboxed: boolean;
   close(): Promise<void>;
 }
+
+export type SandboxMode = "auto" | "on" | "off";
 
 export interface CollectOptions {
   browser: BrowserHandle;
@@ -42,9 +46,28 @@ export interface CollectOptions {
 const ALLOWED_TYPES = new Set(["document", "script", "xhr", "fetch"]);
 const DROP_HEADERS = new Set(["content-length", "content-encoding", "transfer-encoding", "set-cookie", "connection"]);
 
-export async function launchBrowser(): Promise<BrowserHandle> {
-  const browser = await chromium.launch({ headless: true, args: ["--disable-dev-shm-usage"] });
-  return { browser, close: () => browser.close() };
+/**
+ * Jalankan Chromium headless. Sandbox (pertahanan bila halaman target memuat exploit browser, T02)
+ * dicoba lebih dulu; di sistem yang membatasi user namespace (mis. Ubuntu 24.04+ dengan AppArmor)
+ * mode "auto" jatuh ke tanpa sandbox. VIBEGUARD_CHROMIUM_SANDBOX=1 memaksa sandbox (gagal bila tak ada).
+ */
+export async function launchBrowser(mode: SandboxMode = sandboxModeFromEnv()): Promise<BrowserHandle> {
+  const launch = (chromiumSandbox: boolean) => chromium.launch({ headless: true, chromiumSandbox, args: ["--disable-dev-shm-usage"] });
+  if (mode !== "off") {
+    try {
+      const browser = await launch(true);
+      return { browser, sandboxed: true, close: () => browser.close() };
+    } catch (err) {
+      if (mode === "on") throw new Error(`Sandbox Chromium wajib (VIBEGUARD_CHROMIUM_SANDBOX=1) tetapi tidak tersedia: ${(err as Error).message.split("\n")[0]}`, { cause: err });
+    }
+  }
+  const browser = await launch(false);
+  return { browser, sandboxed: false, close: () => browser.close() };
+}
+
+export function sandboxModeFromEnv(env: NodeJS.ProcessEnv = process.env): SandboxMode {
+  const v = env["VIBEGUARD_CHROMIUM_SANDBOX"];
+  return v === "1" ? "on" : v === "0" ? "off" : "auto";
 }
 
 /** Ambil nama dan flag cookie dari header Set-Cookie. Nilai sengaja dibuang. */

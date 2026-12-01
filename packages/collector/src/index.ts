@@ -1,6 +1,8 @@
 export {
   collectPage,
   launchBrowser,
+  sandboxModeFromEnv,
+  type SandboxMode,
   parseCookieFlags,
   type BlockReason,
   type BrowserHandle,

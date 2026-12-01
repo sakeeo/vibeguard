@@ -30,6 +30,15 @@ export default function Settings() {
         <SupabaseIntegrations items={listIntegrations(ctx.db).map((i) => ({ id: i.id, ref: i.external_ref, createdAt: i.created_at, revoked: i.revoked_at !== null }))} />
       </div>
 
+      <h2>Browser pemindai</h2>
+      <div className="card">
+        <p>
+          Sandbox Chromium:{" "}
+          {ctx.browserSandboxed === undefined ? "belum dijalankan" : ctx.browserSandboxed ? "aktif" : "tidak tersedia di sistem ini"}
+        </p>
+        <p className="muted">Sandbox adalah lapisan tambahan bila halaman target memuat exploit browser. Semua request browser tetap lewat filter anti-SSRF. Paksa dengan <code>VIBEGUARD_CHROMIUM_SANDBOX=1</code> (gagal bila tidak didukung).</p>
+      </div>
+
       <h2>Data</h2>
       <div className="card">
         <p>{count} scan tersimpan di <span className="mono path">{ctx.dbFile}</span>. Masa simpan 90 hari, dihapus otomatis.</p>

@@ -59,6 +59,23 @@ const fetcher = () =>
     timeoutMs: 5_000,
   });
 
+describe("launchBrowser (T02 sandbox)", () => {
+  it("mode off → tanpa sandbox; mode auto → sandbox bila tersedia, kalau tidak jatuh ke tanpa sandbox", async () => {
+    const off = await launchBrowser("off");
+    expect(off.sandboxed).toBe(false);
+    await off.close();
+    const auto = await launchBrowser("auto");
+    expect(typeof auto.sandboxed).toBe("boolean");
+    await auto.close();
+  });
+  it("mode dari env", async () => {
+    const { sandboxModeFromEnv } = await import("./collect.js");
+    expect(sandboxModeFromEnv({ VIBEGUARD_CHROMIUM_SANDBOX: "1" } as NodeJS.ProcessEnv)).toBe("on");
+    expect(sandboxModeFromEnv({ VIBEGUARD_CHROMIUM_SANDBOX: "0" } as NodeJS.ProcessEnv)).toBe("off");
+    expect(sandboxModeFromEnv({} as NodeJS.ProcessEnv)).toBe("auto");
+  });
+});
+
 describe("collectPage", () => {
   it("mengumpulkan dokumen, header, skrip eksternal & inline, cookie tanpa nilai", async () => {
     hits.length = 0;
