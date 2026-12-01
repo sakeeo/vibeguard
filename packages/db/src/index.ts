@@ -1,3 +1,4 @@
+import { chmodSync, closeSync, existsSync, openSync } from "node:fs";
 import Database from "better-sqlite3";
 import { MIGRATIONS } from "./migrations.gen.js";
 
@@ -38,11 +39,19 @@ export function migrate(db: Db, migrations = listMigrations()): string[] {
  * Cadangan = salin file database; migrasi tidak punya `down`.
  */
 export function openDb(path: string): Db {
+  const onDisk = path !== ":memory:";
+  // T31: laporan berisi peta celah → file database hanya bisa dibaca pemiliknya (0600).
+  if (onDisk && !existsSync(path)) closeSync(openSync(path, "a", 0o600));
   const db = new Database(path);
   db.pragma("foreign_keys = ON");
-  if (path !== ":memory:") db.pragma("journal_mode = WAL");
+  if (onDisk) db.pragma("journal_mode = WAL");
   db.pragma("busy_timeout = 5000");
   migrate(db);
+  if (onDisk) {
+    for (const f of [path, `${path}-wal`, `${path}-shm`]) {
+      if (existsSync(f)) chmodSync(f, 0o600);
+    }
+  }
   return db;
 }
 

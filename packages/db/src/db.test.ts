@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -48,6 +48,21 @@ describe("openDb + migrasi", () => {
     expect(db.pragma("foreign_keys", { simple: true })).toBe(1);
     expect(db.pragma("journal_mode", { simple: true })).toBe("wal");
     db.close();
+  });
+
+  it("file database, WAL, dan SHM berizin 0600 (T31) walau umask longgar", () => {
+    const old = process.umask(0o022);
+    try {
+      const file = tmpFile();
+      const db = openDb(file);
+      db.prepare("insert into audit_log (action) values ('uji')").run();
+      for (const f of [file, `${file}-wal`, `${file}-shm`]) {
+        expect((statSync(f).mode & 0o777).toString(8), f).toBe("600");
+      }
+      db.close();
+    } finally {
+      process.umask(old);
+    }
   });
 
   it("katalog aturan terisi 23 aturan (Rule Catalog §1)", () => {
