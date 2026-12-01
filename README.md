@@ -8,7 +8,7 @@ VibeGuard runs entirely on your own machine as a CLI, a local web dashboard, and
 
 ![Demo: scan a URL, read the report, copy the fix](docs/assets/demo.gif)
 
-> **Status:** v0.1.3 is on npm as [`@muhammadlim/vibeguard`](https://www.npmjs.com/package/@muhammadlim/vibeguard), published with npm provenance. It includes the CLI, SARIF output and the MCP server, with 23 rules. Running the dashboard straight from npm (`npx @muhammadlim/vibeguard ui`) ships in v0.2, which is not released yet. Until then, run the dashboard from a clone of this repo. Report text is currently in **Bahasa Indonesia**.
+> **Status:** v0.2.0 is on npm as [`@muhammadlim/vibeguard`](https://www.npmjs.com/package/@muhammadlim/vibeguard), published with npm provenance. It includes the CLI, the local dashboard (`npx @muhammadlim/vibeguard ui`), SARIF output and the MCP server, with 23 rules. Report text is currently in **Bahasa Indonesia**.
 
 ---
 
@@ -140,7 +140,7 @@ npx @muhammadlim/vibeguard doctor                                  # check key s
 | :--- | :--- |
 | `vibeguard scan [folder]` | Scan a project folder (default `.`) |
 | `vibeguard scan-url <url> --i-own-this` | Passive scan of a public URL you own |
-| `vibeguard ui [--port N]` | Start the local dashboard on `127.0.0.1` (from npm in v0.2) |
+| `vibeguard ui [--port N]` | Start the local dashboard on `127.0.0.1` |
 | `vibeguard install-browser` | Download Chromium for URL scans (add `--with-deps` on Linux if system libraries are missing) |
 | `vibeguard doctor` | Show key source, keychain, Chromium, version and data-folder permissions |
 | `vibeguard corpus record <url>` / `corpus validate [dir]` | Record anonymised real-world test cases |
@@ -175,7 +175,14 @@ Upload `vibeguard.sarif` with `github/codeql-action/upload-sarif`.
 
 ## Local dashboard
 
-From a clone, until v0.2 is released:
+From npm:
+
+```bash
+npx @muhammadlim/vibeguard install-browser   # once, needed for URL scans
+npx @muhammadlim/vibeguard ui
+```
+
+From a clone (for development):
 
 ```bash
 pnpm install

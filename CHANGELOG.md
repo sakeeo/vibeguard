@@ -2,7 +2,7 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan versi mengikuti [SemVer](https://semver.org/lang/id/).
 
-## [Belum dirilis] — v0.2
+## [0.2.0] — 2026-12-01
 ### Ditambahkan
 - `npx @muhammadlim/vibeguard ui` menyalakan dashboard langsung dari paket npm (Next standalone dibundel, 6 MB, batas 80 MB). Uji asap tarball di CI memeriksa token, Host, Origin, SSRF, dan contoh laporan.
 - `vibeguard install-browser` mengunduh Chromium dengan versi playwright-core yang sama; `ui` tetap menyala dan scan URL memberi pesan jelas bila Chromium belum ada.
