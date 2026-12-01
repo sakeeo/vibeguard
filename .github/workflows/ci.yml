@@ -47,7 +47,7 @@ jobs:
         run: pnpm test
 
       - name: Build CLI
-        run: pnpm --filter vibeguard build
+        run: pnpm --filter @muhammadlim/vibeguard build
 
       - name: Dogfooding — VibeGuard memindai repo-nya sendiri (NFR-09)
         run: node packages/cli/bin/vibeguard.mjs scan . --fail-on high --format sarif --format pretty --output vibeguard-self

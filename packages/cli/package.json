@@ -1,6 +1,6 @@
 {
-  "name": "vibeguard",
-  "version": "0.1.0",
+  "name": "@muhammadlim/vibeguard",
+  "version": "0.1.1",
   "description": "Scanner keamanan lokal untuk aplikasi buatan AI (Supabase, Firebase, secret, webhook pembayaran, endpoint AI) — CLI, SARIF, dan MCP.",
   "keywords": [
     "security",

@@ -39,7 +39,7 @@ jobs:
 
       - name: Uji tarball di folder kosong
         run: |
-          TGZ=$(ls "$PWD"/packages/cli/vibeguard-*.tgz)
+          TGZ=$(ls "$PWD"/packages/cli/muhammadlim-vibeguard-*.tgz)
           D=$(mktemp -d) && cd "$D" && npm init -y >/dev/null && npm install --no-audit --no-fund "$TGZ"
           npx vibeguard version
           npx vibeguard scan . --offline --fail-on none
@@ -52,9 +52,9 @@ jobs:
         # Trusted Publishing (disarankan): tanpa token. Cadangan: secret NPM_TOKEN (granular, publish-only).
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish vibeguard-*.tgz --provenance --access public
+        run: npm publish muhammadlim-vibeguard-*.tgz --provenance --access public
 
       - name: GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" packages/cli/vibeguard-*.tgz --title "$GITHUB_REF_NAME" --notes-file CHANGELOG.md --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" packages/cli/muhammadlim-vibeguard-*.tgz --title "$GITHUB_REF_NAME" --notes-file CHANGELOG.md --verify-tag

@@ -6,7 +6,7 @@ Scanner keamanan **lokal** untuk aplikasi buatan AI (vibe coding: Lovable, Bolt,
 
 ![Demo: memindai URL, membaca laporan, menyalin perbaikan](docs/assets/demo.gif)
 
-> 🚧 Status: v0.1 (pra-rilis) — dashboard lokal, 23 aturan (web, Supabase, repo), CLI + SARIF, dan MCP sudah jalan; paket npm siap dirilis. Rencana per fase ada di [`docs/superpowers/plans/`](docs/superpowers/plans/2026-11-30-00-roadmap.md).
+> 🚧 Status: v0.1 (pra-rilis) — dashboard lokal, 23 aturan (web, Supabase, repo), CLI + SARIF, dan MCP sudah jalan; paket npm [`@muhammadlim/vibeguard`](https://www.npmjs.com/package/@muhammadlim/vibeguard). Rencana per fase ada di [`docs/superpowers/plans/`](docs/superpowers/plans/2026-11-30-00-roadmap.md).
 
 ## Apa yang diperiksa
 - Tabel Supabase / Firebase yang bisa dibaca tanpa login
@@ -27,7 +27,7 @@ Pindai **hanya aplikasi milik Anda atau yang Anda punya izin tertulis untuk memi
 | `packages/core` | Skema temuan, penyamaran secret, fingerprint, skor A–F |
 | `packages/db` | Database lokal SQLite + migrasi |
 | `packages/queue` | Antrian job lokal (SQLite) |
-| `packages/cli` | CLI `npx vibeguard` |
+| `packages/cli` | CLI `npx @muhammadlim/vibeguard` |
 
 ## Menjalankan dashboard lokal
 ```bash
@@ -41,7 +41,7 @@ Belum punya aplikasi untuk dipindai? Buka **Contoh laporan**: aturan asli dijala
 
 ## CLI
 ```bash
-pnpm --filter vibeguard build                       # bundle sekali → packages/cli/dist
+pnpm --filter @muhammadlim/vibeguard build                       # bundle sekali → packages/cli/dist
 node packages/cli/bin/vibeguard.mjs scan .           # pindai folder proyek (kode tidak diunggah)
 node packages/cli/bin/vibeguard.mjs scan . --format sarif --output hasil   # untuk GitHub Code Scanning
 node packages/cli/bin/vibeguard.mjs scan-url https://app-anda.vercel.app --i-own-this

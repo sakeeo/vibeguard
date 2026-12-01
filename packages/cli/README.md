@@ -3,9 +3,9 @@
 Scanner keamanan **lokal** untuk aplikasi buatan AI (Lovable, Bolt, Cursor, v0, …). Kode Anda tidak diunggah ke mana pun.
 
 ```bash
-npx vibeguard scan .                                  # pindai folder proyek
-npx vibeguard scan . --format sarif --output hasil    # SARIF untuk GitHub Code Scanning
-npx vibeguard scan-url https://app-anda.vercel.app --i-own-this
+npx @muhammadlim/vibeguard scan .                                  # pindai folder proyek
+npx @muhammadlim/vibeguard scan . --format sarif --output hasil    # SARIF untuk GitHub Code Scanning
+npx @muhammadlim/vibeguard scan-url https://app-anda.vercel.app --i-own-this
 ```
 
 **Yang diperiksa di repo:** secret di kode (Stripe, Midtrans, Xendit, AWS, OpenAI, …), kunci `service_role` Supabase di file klien, webhook Midtrans/Xendit/DOKU tanpa validasi tanda tangan, status lunas yang diambil dari parameter URL, endpoint AI tanpa login/rate limit, dan dependensi bercelah lewat [OSV](https://osv.dev). Yang dikirim ke OSV hanya nama dan versi paket.
@@ -22,7 +22,7 @@ Kode keluar: `0` aman · `1` ada temuan ≥ ambang · `2` parsial · `3` salah p
 
 ## MCP (Cursor, Claude Desktop, …)
 ```json
-{ "mcpServers": { "vibeguard": { "command": "npx", "args": ["-y", "vibeguard", "mcp"] } } }
+{ "mcpServers": { "vibeguard": { "command": "npx", "args": ["-y", "@muhammadlim/vibeguard", "mcp"] } } }
 ```
 Tool (semua hanya baca): `scan_path`, `scan_url` (wajib `i_own_this: true`), `list_rules`. Output dibungkus sebagai data tidak tepercaya.
 

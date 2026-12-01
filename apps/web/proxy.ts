@@ -22,7 +22,7 @@ export function proxy(req: NextRequest) {
     return res;
   }
   return new NextResponse(
-    `<!doctype html><html lang="id"><meta charset="utf-8"><title>VibeGuard</title><body style="font:16px system-ui;max-width:560px;margin:80px auto;color:#171717"><h1 style="font-size:20px">Akses ditolak</h1><p>${decision.reason}</p><p style="color:#6b6b6b">Jalankan <code>pnpm --filter @vibeguard/web dev</code> (atau <code>npx vibeguard ui</code>) lalu buka tautan ber-token yang dicetak di terminal.</p></body></html>`,
+    `<!doctype html><html lang="id"><meta charset="utf-8"><title>VibeGuard</title><body style="font:16px system-ui;max-width:560px;margin:80px auto;color:#171717"><h1 style="font-size:20px">Akses ditolak</h1><p>${decision.reason}</p><p style="color:#6b6b6b">Jalankan <code>pnpm --filter @vibeguard/web dev</code> (atau <code>npx @muhammadlim/vibeguard ui</code>) lalu buka tautan ber-token yang dicetak di terminal.</p></body></html>`,
     { status: decision.status, headers: { "content-type": "text/html; charset=utf-8" } },
   );
 }

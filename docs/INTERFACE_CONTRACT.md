@@ -133,7 +133,7 @@ Semua kanal memakai **satu skema temuan**: web, API, CLI, MCP, SARIF, dan PDF. S
 
 ## 2. CLI
 
-**Paket:** `vibeguard` (npm). **Perintah dasar:** `npx vibeguard <perintah> [opsi]`.
+**Paket:** `@muhammadlim/vibeguard` (npm; nama `vibeguard` ditolak npm karena mirip `vibe-guard`). **Perintah dasar:** `npx @muhammadlim/vibeguard <perintah> [opsi]`.
 
 | Perintah | Fungsi |
 | :--- | :--- |

@@ -2,7 +2,9 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan versi mengikuti [SemVer](https://semver.org/lang/id/).
 
-## [0.1.0] — belum dirilis
+## [0.1.1] — 2026-12-01
+Rilis pertama di npm sebagai **`@muhammadlim/vibeguard`** (nama `vibeguard` ditolak npm karena terlalu mirip `vibe-guard`). Perintah CLI tetap `vibeguard`. Tag `v0.1.0` tidak pernah terbit di npm.
+
 ### Keamanan (Fase 8)
 - File database/WAL/SHM berizin 0600 dan launcher `umask 077` (T31).
 - Sandbox Chromium mode auto, status di Pengaturan, `VIBEGUARD_CHROMIUM_SANDBOX` (T02).
