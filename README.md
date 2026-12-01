@@ -6,7 +6,7 @@ Scanner keamanan **lokal** untuk aplikasi buatan AI (vibe coding: Lovable, Bolt,
 
 ![Demo: memindai URL, membaca laporan, menyalin perbaikan](docs/assets/demo.gif)
 
-> 🚧 Status: v0.1 (pra-rilis) — dashboard lokal, 23 aturan (web, Supabase, repo), CLI + SARIF, dan MCP sudah jalan; paket npm [`@muhammadlim/vibeguard`](https://www.npmjs.com/package/@muhammadlim/vibeguard). Rencana per fase ada di [`docs/superpowers/plans/`](docs/superpowers/plans/2026-11-30-00-roadmap.md).
+> Status: **v0.1.2 tersedia di npm** sebagai [`@muhammadlim/vibeguard`](https://www.npmjs.com/package/@muhammadlim/vibeguard) (CLI, SARIF, MCP; build dengan provenance). Dashboard lokal dijalankan dari clone repo. 23 aturan (web, Supabase, repo). Rencana per fase ada di [`docs/superpowers/plans/`](docs/superpowers/plans/2026-11-30-00-roadmap.md).
 
 ## Apa yang diperiksa
 - Tabel Supabase / Firebase yang bisa dibaca tanpa login
@@ -41,6 +41,8 @@ Belum punya aplikasi untuk dipindai? Buka **Contoh laporan**: aturan asli dijala
 
 ## CLI
 ```bash
+npx @muhammadlim/vibeguard scan .                  # dari npm, tanpa clone
+# atau dari clone repo:
 pnpm --filter @muhammadlim/vibeguard build                       # bundle sekali → packages/cli/dist
 node packages/cli/bin/vibeguard.mjs scan .           # pindai folder proyek (kode tidak diunggah)
 node packages/cli/bin/vibeguard.mjs scan . --format sarif --output hasil   # untuk GitHub Code Scanning
