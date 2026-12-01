@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
@@ -16,6 +17,10 @@ const config: NextConfig = {
   // Modul native / berat yang harus dimuat Node apa adanya.
   serverExternalPackages: ["better-sqlite3", "playwright-core", "undici", "postgres"],
   poweredByHeader: false,
+  // Bundel runtime minimal untuk Docker (VIBEGUARD_STANDALONE=1 saat build); `next start` biasa tidak mendukung mode ini.
+  ...(process.env["VIBEGUARD_STANDALONE"] === "1"
+    ? { output: "standalone" as const, outputFileTracingRoot: fileURLToPath(new URL("../../", import.meta.url)) }
+    : {}),
   webpack(cfg, { isServer }) {
     // Sumber TS memakai import ".js" (gaya NodeNext) → arahkan ke file .ts.
     cfg.resolve.extensionAlias = { ".js": [".ts", ".tsx", ".js"] };

@@ -12,8 +12,11 @@ import { fileURLToPath } from "node:url";
 const rootEnv = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", ".env");
 if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
 
+// T31: file baru (database, cache, laporan) hanya untuk pemilik.
+process.umask(0o077);
+
 const args = process.argv.slice(2);
-const mode = args[0] === "start" ? "start" : "dev";
+const mode = args[0] === "start" ? "start" : args[0] === "standalone" ? "standalone" : "dev";
 const opt = (name, def) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 && args[i + 1] ? args[i + 1] : def;
@@ -37,6 +40,8 @@ if (!loopback) {
 const webDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const nextBin = join(webDir, "node_modules", ".bin", process.platform === "win32" ? "next.cmd" : "next");
 const nextArgs = [mode, ...(mode === "dev" ? ["--webpack"] : []), "-H", host, "-p", String(port)];
+// Mode standalone (Docker): server.js hasil `output: "standalone"`, tanpa node_modules penuh.
+const standaloneServer = process.env.VIBEGUARD_STANDALONE_SERVER || join(webDir, ".next", "standalone", "apps", "web", "server.js");
 const env = {
   ...process.env,
   VIBEGUARD_DATA_DIR: dataDir,
@@ -47,6 +52,9 @@ const env = {
 const urlHost = host === "::1" ? "[::1]" : host === "0.0.0.0" ? "127.0.0.1" : host;
 console.log(`\n◆ VibeGuard lokal — buka: http://${urlHost}:${port}/?token=${token}`);
 console.log(`  Data: ${dataDir} · tekan Ctrl+C untuk berhenti\n`);
-const child = spawn(nextBin, nextArgs, { cwd: webDir, env, stdio: "inherit" });
+const child =
+  mode === "standalone"
+    ? spawn(process.execPath, [standaloneServer], { cwd: dirname(standaloneServer), env: { ...env, HOSTNAME: host, PORT: String(port) }, stdio: "inherit" })
+    : spawn(nextBin, nextArgs, { cwd: webDir, env, stdio: "inherit" });
 child.on("exit", (code) => process.exit(code ?? 0));
 for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => child.kill(sig));
