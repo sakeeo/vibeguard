@@ -1,0 +1,40 @@
+{
+  "description": "Source map terbit tanpa sourcesContent (Info).",
+  "page": {
+    "url": "https://toko.example.org/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><body><main id=app></main></body></html>",
+    "scripts": [
+      {
+        "url": "https://toko.example.org/assets/app.js",
+        "content": "console.log(2)\n//# sourceMappingURL=app.js.map"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {
+    "GET https://toko.example.org/assets/app.js.map": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"version\":3,\"sources\":[\"a.ts\"],\"mappings\":\"AAAA\"}"
+    }
+  },
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-HDR-003",
+        "severity": "info"
+      }
+    ],
+    "absent": []
+  }
+}

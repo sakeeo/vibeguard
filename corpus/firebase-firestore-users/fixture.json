@@ -1,0 +1,45 @@
+{
+  "description": "Firestore koleksi users terbuka, tanpa Realtime Database.",
+  "page": {
+    "url": "https://toko.example.org/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><body><main id=app></main></body></html>",
+    "scripts": [
+      {
+        "url": "https://toko.example.org/static/main.js",
+        "content": "const firebaseConfig={apiKey:\"AIzaSyD-publik-contoh-000000000\",projectId:\"kasir-app\",storageBucket:\"kasir-app.firebasestorage.app\"};const u=collection(db,\"users\");"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {
+    "GET https://firestore.googleapis.com/v1/projects/kasir-app/databases/(default)/documents/users?pageSize=1&mask.fieldPaths=__name__": {
+      "status": 200,
+      "body": "{\"documents\":[{\"name\":\"u1\"}]}"
+    },
+    "GET https://firebasestorage.googleapis.com/v0/b/kasir-app.firebasestorage.app/o?maxResults=1": {
+      "status": 200,
+      "body": "{\"items\":[{\"name\":\"struk/1.pdf\"}]}"
+    }
+  },
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-FB-001",
+        "severity": "critical"
+      },
+      {
+        "ruleId": "VG-FB-002",
+        "severity": "high"
+      }
+    ],
+    "absent": []
+  }
+}

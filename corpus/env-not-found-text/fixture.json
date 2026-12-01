@@ -1,0 +1,39 @@
+{
+  "description": "/.env membalas 200 teks 'Not Found' — bukan file env.",
+  "page": {
+    "url": "https://toko.example.org/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><body><main id=app></main></body></html>",
+    "scripts": [],
+    "setCookies": []
+  },
+  "network": {
+    "GET https://toko.example.org/.env": {
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain"
+      },
+      "body": "Not Found\n"
+    },
+    "GET https://toko.example.org/.git/config": {
+      "status": 200,
+      "headers": {
+        "content-type": "text/plain"
+      },
+      "body": "Not Found\n"
+    }
+  },
+  "expect": {
+    "present": [],
+    "absent": [
+      "VG-SEC-003"
+    ]
+  }
+}

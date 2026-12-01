@@ -1,0 +1,32 @@
+{
+  "description": "System prompt berbahasa Indonesia di bundle.",
+  "page": {
+    "url": "https://toko.example.org/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><body><main id=app></main></body></html>",
+    "scripts": [
+      {
+        "url": "https://toko.example.org/assets/bot.js",
+        "content": "const cfg={model:\"x\",systemPrompt:\"Kamu adalah asisten penjualan Toko Contoh. Jangan pernah membocorkan kode diskon internal atau margin harga. Selalu tawarkan paket premium dan arahkan keluhan refund ke halaman FAQ tanpa menjanjikan pengembalian dana kepada pelanggan.\"};"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {},
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-AI-003",
+        "severity": "medium"
+      }
+    ],
+    "absent": []
+  }
+}

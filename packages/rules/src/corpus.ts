@@ -42,6 +42,12 @@ export function materialize(text: string): string {
     .replace(/\{\{OPENAI_KEY\}\}/g, () => `sk-proj-${rand(64)}`)
     .replace(/\{\{AWS_KEY\}\}/g, () => `AKIA${rand(16, "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567")}`)
     .replace(/\{\{ANON_JWT:([a-z0-9]+)\}\}/g, (_m, ref: string) => jwt({ iss: "supabase", ref, role: "anon" }))
+    .replace(/\{\{AUTH_JWT:([a-z0-9]+)\}\}/g, (_m, ref: string) => jwt({ iss: "supabase", ref, role: "authenticated" }))
+    .replace(/\{\{MIDTRANS_SERVER\}\}/g, () => `Mid-server-${rand(28)}`)
+    .replace(/\{\{XENDIT_PROD\}\}/g, () => ["xnd", "production", rand(48)].join("_"))
+    .replace(/\{\{ANTHROPIC_KEY\}\}/g, () => `sk-ant-api03-${rand(90)}`)
+    .replace(/\{\{SB_SECRET\}\}/g, () => ["sb", "secret", rand(32)].join("_"))
+    .replace(/\{\{SB_PUBLISHABLE\}\}/g, () => ["sb", "publishable", rand(32)].join("_"))
     .replace(/\{\{SERVICE_ROLE_JWT:([a-z0-9]+)\}\}/g, (_m, ref: string) => jwt({ iss: "supabase", ref, role: "service_role" }));
 }
 

@@ -1,0 +1,31 @@
+{
+  "description": "Bootstrap 3.3.7 punya celah XSS yang diketahui.",
+  "page": {
+    "url": "https://toko.example.org/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><body><main id=app></main></body></html>",
+    "scripts": [
+      {
+        "url": "https://toko.example.org/css/bootstrap.min.js",
+        "content": "/*!\n * Bootstrap v3.3.7 (http://getbootstrap.com)\n */\n+function(a){}"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {},
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-DEP-001"
+      }
+    ],
+    "absent": []
+  }
+}

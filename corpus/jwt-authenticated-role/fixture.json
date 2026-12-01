@@ -1,0 +1,30 @@
+{
+  "description": "JWT role authenticated (token sesi contoh), bukan service_role.",
+  "page": {
+    "url": "https://toko.example.org/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><body><main id=app></main></body></html>",
+    "scripts": [
+      {
+        "url": "https://toko.example.org/assets/x.js",
+        "content": "const t=\"{{AUTH_JWT:zyxwvutsrqponmlkjihg}}\";"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {},
+  "expect": {
+    "present": [],
+    "absent": [
+      "VG-SUPA-005",
+      "VG-SEC-001"
+    ]
+  }
+}

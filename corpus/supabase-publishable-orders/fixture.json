@@ -1,0 +1,41 @@
+{
+  "description": "Kunci sb_publishable_ (format baru) + tabel orders terbuka.",
+  "page": {
+    "url": "https://toko.example.org/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><body><main id=app></main></body></html>",
+    "scripts": [
+      {
+        "url": "https://toko.example.org/assets/app.js",
+        "content": "const sb=createClient(\"https://zyxwvutsrqponmlkjihg.supabase.co\",\"{{SB_PUBLISHABLE}}\");sb.from(\"orders\").select(\"id,total\");"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {
+    "HEAD https://zyxwvutsrqponmlkjihg.supabase.co/rest/v1/orders?select=*": {
+      "status": 206,
+      "headers": {
+        "content-range": "0-0/120"
+      }
+    }
+  },
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-SUPA-001",
+        "severity": "critical"
+      }
+    ],
+    "absent": [
+      "VG-SUPA-005"
+    ]
+  }
+}

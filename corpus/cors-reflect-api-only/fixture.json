@@ -1,0 +1,44 @@
+{
+  "description": "Dokumen aman, tetapi /api/session memantulkan origin dengan kredensial.",
+  "page": {
+    "url": "https://toko.example.org/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><body><main id=app></main></body></html>",
+    "scripts": [
+      {
+        "url": "https://toko.example.org/assets/x.js",
+        "content": "fetch(\"/api/session\",{credentials:\"include\"})"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {
+    "GET https://toko.example.org/api/session": {
+      "status": 200,
+      "headers": {
+        "access-control-allow-origin": "https://vibeguard-probe.invalid",
+        "access-control-allow-credentials": "true",
+        "vary": "Origin"
+      },
+      "body": "{}"
+    }
+  },
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-HDR-002",
+        "severity": "high"
+      }
+    ],
+    "absent": [
+      "VG-HDR-001"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "description": "Teks UI panjang dan role system pendek — bukan system prompt.",
+  "page": {
+    "url": "https://toko.example.org/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><body><main id=app></main></body></html>",
+    "scripts": [
+      {
+        "url": "https://toko.example.org/assets/ui.js",
+        "content": "const banner=\"Selamat datang di Toko Contoh. Anda sudah masuk sebagai pelanggan terdaftar. Kami mengirim pesanan setiap hari kerja dan mengemas produk dengan aman agar sampai dalam kondisi baik. Hubungi kami bila ada pertanyaan seputar pengiriman.\";const m=[{role:\"system\",content:\"Jawab singkat.\"}];"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {},
+  "expect": {
+    "present": [],
+    "absent": [
+      "VG-AI-003"
+    ]
+  }
+}

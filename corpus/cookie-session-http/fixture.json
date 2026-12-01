@@ -1,0 +1,30 @@
+{
+  "description": "Situs HTTP: cookie session tanpa HttpOnly (Secure tidak dituntut di HTTP).",
+  "page": {
+    "url": "http://toko-lokal.example.org/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><body><main id=app></main></body></html>",
+    "scripts": [],
+    "setCookies": [
+      "session=abc; Path=/",
+      "_ga=GA1; Path=/"
+    ]
+  },
+  "network": {},
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-HDR-004",
+        "severity": "medium"
+      }
+    ],
+    "absent": []
+  }
+}

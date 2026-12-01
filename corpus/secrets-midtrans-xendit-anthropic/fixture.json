@@ -1,0 +1,36 @@
+{
+  "description": "Server key Midtrans, secret Xendit produksi, dan key Anthropic di bundle.",
+  "page": {
+    "url": "https://toko.example.org/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><body><main id=app></main></body></html>",
+    "scripts": [
+      {
+        "url": "https://toko.example.org/_next/static/chunks/pay.js",
+        "content": "const mt={serverKey:\"{{MIDTRANS_SERVER}}\"};const xd=\"{{XENDIT_PROD}}\";const ai=new Anthropic({apiKey:\"{{ANTHROPIC_KEY}}\"});"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {},
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-SEC-001",
+        "severity": "critical"
+      },
+      {
+        "ruleId": "VG-AI-002",
+        "severity": "critical"
+      }
+    ],
+    "absent": []
+  }
+}

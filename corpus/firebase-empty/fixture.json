@@ -1,0 +1,39 @@
+{
+  "description": "Firebase terbuka tetapi kosong — tidak ada data yang bocor.",
+  "page": {
+    "url": "https://toko.example.org/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><body><main id=app></main></body></html>",
+    "scripts": [
+      {
+        "url": "https://toko.example.org/static/main.js",
+        "content": "const firebaseConfig={projectId:\"kosong-app\",databaseURL:\"https://kosong-app-default-rtdb.firebaseio.com\"};collection(db,\"logs\");"
+      }
+    ],
+    "setCookies": []
+  },
+  "network": {
+    "GET https://kosong-app-default-rtdb.firebaseio.com/.json?shallow=true": {
+      "status": 200,
+      "body": "null"
+    },
+    "GET https://firestore.googleapis.com/v1/projects/kosong-app/databases/(default)/documents/logs?pageSize=1&mask.fieldPaths=__name__": {
+      "status": 200,
+      "body": "{}"
+    }
+  },
+  "expect": {
+    "present": [],
+    "absent": [
+      "VG-FB-001",
+      "VG-FB-002"
+    ]
+  }
+}

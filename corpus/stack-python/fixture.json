@@ -1,0 +1,32 @@
+{
+  "description": "Halaman 404 membocorkan traceback Python.",
+  "page": {
+    "url": "https://toko.example.org/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><body><main id=app></main></body></html>",
+    "scripts": [],
+    "setCookies": []
+  },
+  "network": {
+    "re:^GET https://toko\\.example\\.org/vibeguard-404-": {
+      "status": 500,
+      "body": "Traceback (most recent call last):\n  File \"/srv/app.py\", line 10, in handler\nKeyError: 'x'"
+    }
+  },
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-ERR-001",
+        "severity": "medium"
+      }
+    ],
+    "absent": []
+  }
+}

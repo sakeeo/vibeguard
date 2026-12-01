@@ -1,0 +1,35 @@
+{
+  "description": "Folder .git bisa diunduh.",
+  "page": {
+    "url": "https://toko.example.org/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "strict-transport-security": "max-age=31536000",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY"
+    },
+    "html": "<!doctype html><html><body><main id=app></main></body></html>",
+    "scripts": [],
+    "setCookies": []
+  },
+  "network": {
+    "GET https://toko.example.org/.git/config": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": "[core]\n\trepositoryformatversion = 0\n[remote \"origin\"]\n\turl = git@github.com:toko/app.git\n"
+    }
+  },
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-SEC-003",
+        "severity": "critical"
+      }
+    ],
+    "absent": []
+  }
+}

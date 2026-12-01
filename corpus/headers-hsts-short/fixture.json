@@ -1,0 +1,28 @@
+{
+  "description": "HSTS terlalu pendek, tanpa nosniff, halaman bisa dibingkai.",
+  "page": {
+    "url": "https://toko.example.org/",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'",
+      "strict-transport-security": "max-age=600"
+    },
+    "html": "<!doctype html><html><body><main id=app></main></body></html>",
+    "scripts": [],
+    "setCookies": []
+  },
+  "network": {},
+  "expect": {
+    "present": [
+      {
+        "ruleId": "VG-HDR-001",
+        "severity": "low"
+      }
+    ],
+    "absent": [
+      "VG-HDR-002",
+      "VG-HDR-004"
+    ]
+  }
+}
