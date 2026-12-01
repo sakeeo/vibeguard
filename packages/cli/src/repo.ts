@@ -2,7 +2,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { computeScore, rankFindings, type Finding, type ScanResult } from "@vibeguard/core";
-import { decodeJwtPayload, finding, JWT_RE, looksReal, RULE_META, SECRET_PATTERNS } from "@vibeguard/rules";
+import { homedir } from "node:os";
+import { createVulnEnricher, decodeJwtPayload, finding, JWT_RE, looksReal, RULE_META, SECRET_PATTERNS } from "@vibeguard/rules";
 import { normalizeFindings, type MarkStatus, type RawFinding, type ToolRun } from "@vibeguard/scanner";
 import { LOCKFILES, osvSeverity, parseLockfile, queryOsv } from "./lockfiles.js";
 
@@ -93,7 +94,9 @@ const PROVIDERS: { name: string; detect: (t: string) => boolean; verified: (t: s
   {
     name: "DOKU",
     detect: (t) => /invoice_number/.test(t) && /doku/i.test(t),
-    verified: (t) => /createHmac\(\s*["']sha256/i.test(t) && /signature/i.test(t),
+    // Format resmi DOKU (non-SNAP): Signature: HMACSHA256=<base64 HMAC-SHA256 dari Client-Id, Request-Id,
+    // Request-Timestamp, Request-Target, Digest> (developers.doku.com, dicek 1 Des 2026).
+    verified: (t) => (/createHmac\(\s*["']sha256/i.test(t) && /signature/i.test(t)) || /HMACSHA256=/.test(t),
   },
 ];
 const GENERIC_VERIFY = /timingSafeEqual|verify(Webhook|Signature|Doku|Midtrans|Xendit)\w*\s*\(|validate(Signature|Webhook)\w*\s*\(/;
@@ -166,7 +169,10 @@ async function dependencyFindings(root: string, files: string[], opts: RepoScanO
         );
       }
     }
-    return { raws, run: { name: "osv", version: "api-v1", status: "ok", durationMs: Date.now() - start } };
+    // FR-05: KEV → Kritis, EPSS ≥ 0,5 naik satu tingkat. Gagal mengambil data → keparahan dari OSV tetap.
+    const cacheDir = join(process.env["VIBEGUARD_DATA_DIR"] || join(homedir(), ".vibeguard"), "cache");
+    const enriched = await createVulnEnricher({ cacheDir, ...(opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}) }).enrich(raws);
+    return { raws: enriched, run: { name: "osv", version: "api-v1", status: "ok", durationMs: Date.now() - start } };
   } catch {
     return { raws: [], run: { name: "osv", version: "api-v1", status: "failed", durationMs: Date.now() - start, errorCode: "tool_error" } };
   }

@@ -18,7 +18,7 @@ export {
 } from "./rules/dependencies.js";
 
 /** Semua aturan web pasif (RULE_CATALOG kanal W). Aturan library butuh repositori retire.js. */
-export function webRules(opts: { retire?: RetireRepository } = {}): WebRule[] {
+export function webRules(opts: { retire?: RetireRepository; enricher?: import("./enrich.js").VulnEnricher } = {}): WebRule[] {
   return [
     supabaseOpenTableRule,
     supabaseServiceRoleRule,
@@ -31,10 +31,11 @@ export function webRules(opts: { retire?: RetireRepository } = {}): WebRule[] {
     cookieFlagsRule,
     stackTraceRule,
     systemPromptRule,
-    ...(opts.retire ? [createDependencyRule(opts.retire)] : []),
+    ...(opts.retire ? [createDependencyRule(opts.retire, opts.enricher)] : []),
   ];
 }
 export { fixtureFetch, fixturePage, loadFixtures, materialize, metrics, runFixture, type Fixture, type FixtureResult, type RuleMetrics } from "./corpus.js";
 export { finding } from "./meta.js";
 export { looksReal, SECRET_PATTERNS, type SecretPattern } from "./rules/secrets.js";
 export { decodeJwtPayload, JWT_RE, PII_NAME } from "./util.js";
+export { createVulnEnricher, EPSS_URL, KEV_URL, prioritize, type VulnEnricher } from "./enrich.js";

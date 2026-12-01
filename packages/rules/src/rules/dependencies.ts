@@ -4,6 +4,7 @@ import type { Finding } from "@vibeguard/core";
 import { networkFetch } from "@vibeguard/net";
 import type { RawFinding } from "@vibeguard/scanner";
 import { finding } from "../meta.js";
+import type { VulnEnricher } from "../enrich.js";
 import type { WebRule } from "../types.js";
 
 /** Format jsrepository.json retire.js (Apache-2.0). */
@@ -96,7 +97,7 @@ export function vulnerabilitiesFor(repo: RetireRepository, lib: DetectedLibrary)
  * VG-DEP-001: satu temuan per (library, versi), dengan daftar CVE. Keparahan = terberat dari retire.js.
  * Pengayaan CVSS 4.0/EPSS/KEV (FR-05) belum dikerjakan — dicatat sebagai pekerjaan lanjutan.
  */
-export function createDependencyRule(repo: RetireRepository): WebRule {
+export function createDependencyRule(repo: RetireRepository, enricher?: VulnEnricher): WebRule {
   return {
     id: "VG-DEP-001",
     async run({ page }) {
@@ -125,7 +126,8 @@ export function createDependencyRule(repo: RetireRepository): WebRule {
           }),
         );
       }
-      return [...out.values()];
+      const list = [...out.values()];
+      return enricher ? enricher.enrich(list) : list;
     },
   };
 }

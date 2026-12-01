@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { collectPage, launchBrowser } from "@vibeguard/collector";
 import { computeScore, rankFindings } from "@vibeguard/core";
 import { createSafeFetcher } from "@vibeguard/net";
-import { loadRetireRepository, RULE_META, webRules } from "@vibeguard/rules";
+import { createVulnEnricher, loadRetireRepository, RULE_META, webRules } from "@vibeguard/rules";
 import { normalizeFindings, type RawFinding, type ToolRun } from "@vibeguard/scanner";
 import type { EngineSummary } from "./output.js";
 
@@ -29,7 +29,8 @@ export async function scanUrlLocal(url: string, opts: { consent: boolean; offlin
     const raws: RawFinding[] = [];
     const start = Date.now();
     let failed = 0;
-    for (const rule of webRules(retire ? { retire } : {})) {
+    const cacheDir = join(process.env["VIBEGUARD_DATA_DIR"] || join(homedir(), ".vibeguard"), "cache");
+    for (const rule of webRules(retire ? { retire, enricher: createVulnEnricher({ cacheDir }) } : {})) {
       try {
         raws.push(...(await rule.run({ page, fetch: (u, i) => fetcher.fetch(u, i) })));
       } catch {

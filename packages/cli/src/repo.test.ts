@@ -92,6 +92,21 @@ describe("scanRepo (CLI, offline)", () => {
   });
 });
 
+describe("scanRepo: webhook DOKU", () => {
+  const handler = (verify: string) => `export async function POST(req: Request) {
+  const body = await req.json();
+  ${verify}
+  if (body.transaction.status === "SUCCESS") await db.from("orders").update({ paid: true }).eq("invoice", body.order.invoice_number);
+  return Response.json({ ok: true }); // doku notification
+}\n`;
+  it("tanpa verifikasi → VG-PAY-001; dengan pola resmi HMACSHA256= → aman", async () => {
+    const bad = await scanRepo(repo({ "app/api/doku/notify/route.ts": handler("") }), { offline: true });
+    expect(bad.findings.map((f) => f.ruleId)).toEqual(["VG-PAY-001"]);
+    const ok = await scanRepo(repo({ "app/api/doku/notify/route.ts": handler('const expected = "HMACSHA256=" + hmacBase64(components, process.env.DOKU_SECRET_KEY); if (req.headers.get("Signature") !== expected) return new Response(null, { status: 401 });') }), { offline: true });
+    expect(ok.findings).toEqual([]);
+  });
+});
+
 describe("scanRepo: dependensi lewat OSV", () => {
   const lock = JSON.stringify({ lockfileVersion: 3, packages: { "": {}, "node_modules/lodash": { version: "4.17.20" }, "node_modules/react": { version: "19.3.1" } } });
 
