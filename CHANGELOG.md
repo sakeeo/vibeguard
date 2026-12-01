@@ -3,6 +3,12 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan versi mengikuti [SemVer](https://semver.org/lang/id/).
 
 ## [0.1.0] — belum dirilis
+### Keamanan (Fase 8)
+- File database/WAL/SHM berizin 0600 dan launcher `umask 077` (T31).
+- Sandbox Chromium mode auto, status di Pengaturan, `VIBEGUARD_CHROMIUM_SANDBOX` (T02).
+- Prioritas celah library dengan CISA KEV dan EPSS (FR-05).
+- Checklist threat model T01–T33 dengan bukti tes (`docs/security/THREAT_CHECKLIST.md`).
+
 ### Ditambahkan
 - Dashboard lokal (Next.js, `127.0.0.1:4317`) dengan proteksi Host/token/Origin: scan URL pasif, laporan A–F, detail temuan, salin perbaikan, tandai "bukan masalah", ekspor HTML/JSON/SARIF, contoh laporan.
 - Mesin scan pasif: safe fetcher anti-SSRF (GET/HEAD, IP dipin, 1 req/detik), pengumpul Chromium yang seluruh request-nya lewat safe fetcher.

@@ -73,6 +73,8 @@ docker run --rm -p 127.0.0.1:4317:4317 -v vibeguard-data:/data --read-only --tmp
 ```
 Buka tautan ber-token yang dicetak di log (`docker logs <container>`). Container berjalan sebagai user non-root dengan filesystem read-only; petakan port **hanya** ke `127.0.0.1` dan tetap di **4317:4317** (pelindung Host hanya menerima port itu).
 
+Image memakai mode *standalone* Next.js (≈1,3 GB, sebagian besar Chromium dan pustaka sistemnya). Di dalam container sandbox Chromium umumnya tidak tersedia; isolasi datang dari container itu sendiri (non-root, read-only, tanpa kredensial).
+
 Kalau `docker build` menggantung di `apt-get update`, jaringan bridge Docker di mesin Anda bermasalah: ulangi dengan `docker build --network host -t vibeguard .`.
 
 ## Mulai (developer)
@@ -97,6 +99,9 @@ Data lokal (database SQLite dan laporan) disimpan di `VIBEGUARD_DATA_DIR`, defau
 
 ### Opsional: penjelasan AI (pakai key sendiri)
 Isi `LLM_BASE_URL`, `LLM_API_KEY`, dan `LLM_MODEL` dengan endpoint yang kompatibel OpenAI, misalnya DeepSeek, OpenAI, atau Ollama lokal. Tanpa key, VibeGuard memakai teks penjelasan bawaan. Yang dikirim ke LLM hanya teks temuan yang sudah disamarkan, tidak pernah secret atau isi data.
+
+## Keamanan: sandbox Chromium
+VibeGuard mencoba menjalankan Chromium dengan sandbox. Di sebagian sistem (mis. Ubuntu 24.04+ yang membatasi *user namespace* lewat AppArmor) sandbox tidak tersedia, sehingga VibeGuard berjalan tanpa sandbox dan menampilkan peringatan; status terlihat di **Pengaturan**. Semua request browser tetap lewat filter anti-SSRF dan hanya GET/HEAD. Paksa sandbox dengan `VIBEGUARD_CHROMIUM_SANDBOX=1`, atau jalankan lewat Docker (non-root, filesystem read-only) untuk isolasi tambahan.
 
 ## Keamanan repo
 - Hook pre-commit `gitleaks` menolak commit yang berisi secret. Peringatan palsu yang sudah ditinjau dicatat di `.gitleaksignore`.
